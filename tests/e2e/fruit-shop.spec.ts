@@ -29,3 +29,18 @@ test("wrong answer does not reduce coins", async ({ page }) => {
   await expect(page.getByLabel("0 coins")).toBeVisible();
   await expect(page.getByText(/Words explored:\s*1/)).toBeVisible();
 });
+
+test("shopper can adopt a companion with earned coins", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "apple" }).click();
+  await page.getByRole("button", { name: /Next customer/ }).click();
+  await page.getByRole("button", { name: "banana" }).click();
+  await expect(page.getByLabel("6 coins")).toBeVisible();
+
+  await page.getByRole("button", { name: /Adopt · 6 coins/ }).click();
+  await expect(page.getByLabel("0 coins")).toBeVisible();
+  await expect(page.getByText("✓ Your friend")).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("0 coins")).toBeVisible();
+  await expect(page.getByText("✓ Your friend")).toBeVisible();
+});
