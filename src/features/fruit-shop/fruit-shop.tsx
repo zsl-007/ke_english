@@ -1,0 +1,148 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { CUSTOMER_ORDERS, FRUITS } from "@/content/fruits";
+import { resolveSelection, type Order } from "@/game/order";
+
+const REWARD = 3;
+
+export function FruitShop() {
+  const [orderIndex, setOrderIndex] = useState(0);
+  const [coins, setCoins] = useState(0);
+  const [message, setMessage] = useState("Listen to your customer, then choose the fruit!");
+  const [showCaption, setShowCaption] = useState(true);
+  const [order, setOrder] = useState<Order>(() => ({
+    id: CUSTOMER_ORDERS[0].id,
+    targetFruitId: CUSTOMER_ORDERS[0].fruitId,
+    status: "awaiting_selection",
+    attempts: 0,
+    hintLevel: 0,
+  }));
+  const current = CUSTOMER_ORDERS[orderIndex % CUSTOMER_ORDERS.length];
+  const target = useMemo(
+    () => FRUITS.find((fruit) => fruit.id === current.fruitId)!,
+    [current.fruitId],
+  );
+  const choices = useMemo(() => {
+    const pool = FRUITS.filter((fruit) => fruit.id !== target.id);
+    const distractors = pool.slice((orderIndex * 3) % pool.length, (orderIndex * 3) % pool.length + 3);
+    return [target, ...distractors].sort((a, b) => a.name.localeCompare(b.name));
+  }, [orderIndex, target]);
+
+  function speakOrder() {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+      setMessage("Audio is not available here. You can use the order sentence below.");
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(current.sentence);
+    utterance.lang = "en-US";
+    utterance.rate = 0.88;
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function chooseFruit(fruitId: string) {
+    const result = resolveSelection(order, fruitId, REWARD);
+    if (result.type === "ignored") return;
+    if (result.type === "incorrect") {
+      setOrder(result.order);
+      setMessage(
+        result.order.hintLevel === 1
+          ? "Nice try! Let's listen once more. You can do it!"
+          : `Let's look for ${target.name}. Here's a little hint: ${target.emoji}`,
+      );
+      return;
+    }
+    setOrder(result.order);
+    setCoins((value) => value + result.reward);
+    setMessage(`Wonderful! ${target.name} delivered. You earned ${result.reward} coins!`);
+  }
+
+  function nextOrder() {
+    const nextIndex = (orderIndex + 1) % CUSTOMER_ORDERS.length;
+    const next = CUSTOMER_ORDERS[nextIndex];
+    setOrderIndex(nextIndex);
+    setOrder({
+      id: next.id,
+      targetFruitId: next.fruitId,
+      status: "awaiting_selection",
+      attempts: 0,
+      hintLevel: 0,
+    });
+    setMessage("A new customer is here. What would they like?");
+  }
+
+  return (
+    <main className="game-shell">
+      <header className="topbar">
+        <a className="brand" href="/" aria-label="Ke English home">
+          <span className="brand-mark">K</span>
+          <span>Ke English</span>
+        </a>
+        <div className="topbar-right">
+          <span className="level-pill">🌱 Little Shopkeeper</span>
+          <span className="coin-pill" aria-label={`${coins} coins`}>🪙 {coins}</span>
+        </div>
+      </header>
+
+      <section className="welcome-row">
+        <div>
+          <p className="eyebrow">YOUR LITTLE ADVENTURE</p>
+          <h1>Sunny Fruit Shop <span>☀️</span></h1>
+          <p className="subtitle">A little English, a lot of happy moments.</p>
+        </div>
+        <div className="parrot" aria-hidden="true">🦜</div>
+      </section>
+
+      <section className="shop-scene" aria-label="Fruit shop game">
+        <div className="shop-awning"><span>FRESH & HAPPY</span><strong>FRUIT SHOP</strong><span>OPEN</span></div>
+        <div className="scene-content">
+          <div className="customer-area">
+            <div className="customer-avatar" aria-hidden="true">🧑🏻‍🌾</div>
+            <div className="speech-card">
+              <div className="speech-heading"><span>YOUR CUSTOMER</span><span className="sparkle">✦</span></div>
+              {showCaption && <p className="order-sentence">“{current.sentence}”</p>}
+              <div className="speech-actions">
+                <button className="listen-button" onClick={speakOrder}>🔊 Listen to order</button>
+                <button className="caption-button" onClick={() => setShowCaption((value) => !value)}>
+                  {showCaption ? "Hide words" : "Show words"}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="shelf-area">
+            <div className="shelf-label">PICK THE RIGHT FRUIT</div>
+            <div className="fruit-grid">
+              {choices.map((fruit) => (
+                <button
+                  className="fruit-card"
+                  key={fruit.id}
+                  onClick={() => chooseFruit(fruit.id)}
+                  disabled={order.status === "completed"}
+                  aria-label={fruit.name}
+                >
+                  <span className="fruit-emoji">{fruit.emoji}</span>
+                  <span className="fruit-name">{fruit.name}</span>
+                </button>
+              ))}
+            </div>
+            <div className="wood-shelf" />
+          </div>
+        </div>
+        <div className="scene-footer"><span>🌼 Fresh from the garden</span><span>🐾 Your shop, your adventure</span></div>
+      </section>
+
+      <section className="feedback-row" aria-live="polite">
+        <div className="feedback-icon">{order.status === "completed" ? "🎉" : "💛"}</div>
+        <p>{message}</p>
+        {order.status === "completed" && <button className="next-button" onClick={nextOrder}>Next customer →</button>}
+      </section>
+
+      <footer className="game-footer">
+        <span>Made for curious little minds</span>
+        <span>No rush. Mistakes are part of learning. 💚</span>
+      </footer>
+    </main>
+  );
+}
