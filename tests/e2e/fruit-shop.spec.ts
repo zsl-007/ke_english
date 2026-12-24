@@ -45,3 +45,20 @@ test("shopper can adopt a companion with earned coins", async ({ page }) => {
   await expect(page.getByLabel("0 coins")).toBeVisible();
   await expect(page.getByText("✓ Your friend")).toBeVisible();
 });
+
+test("shopper can complete five different orders in one visit", async ({ page }) => {
+  await page.goto("/");
+  const fruits = ["apple", "banana", "orange", "grapes", "pear"];
+
+  for (const [index, fruit] of fruits.entries()) {
+    await page.getByRole("button", { name: fruit, exact: true }).click();
+    await expect(page.getByText(/Wonderful!/i)).toBeVisible();
+    if (index < fruits.length - 1) {
+      await page.getByRole("button", { name: /Next customer/ }).click();
+    }
+  }
+
+  await expect(page.getByLabel("15 coins")).toBeVisible();
+  await expect(page.locator('[aria-label="5 completed orders"]')).toHaveAttribute("aria-label", "5 completed orders");
+  await expect(page.getByText(/Words explored:\\s*5/)).toBeVisible();
+});
