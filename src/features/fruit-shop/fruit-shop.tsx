@@ -1,18 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useMemo, useState } from "react";
 import { CUSTOMER_ORDERS, FRUITS } from "@/content/fruits";
 import { resolveSelection, type Order } from "@/game/order";
 
 const REWARD = 3;
 
-const subscribeToNothing = () => () => undefined;
-const getClientSnapshot = () => true;
-const getServerSnapshot = () => false;
-
 export function FruitShop() {
-  const isHydrated = useSyncExternalStore(subscribeToNothing, getClientSnapshot, getServerSnapshot);
   const [orderIndex, setOrderIndex] = useState(0);
   const [coins, setCoins] = useState(0);
   const [message, setMessage] = useState("Listen to your customer, then choose the fruit!");
@@ -79,7 +74,7 @@ export function FruitShop() {
   }
 
   return (
-    <main className="game-shell" data-hydrated={isHydrated ? "true" : "false"}>
+    <main className="game-shell">
       <header className="topbar">
         <Link className="brand" href="/" aria-label="Ke English home">
           <span className="brand-mark">K</span>
