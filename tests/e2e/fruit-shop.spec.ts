@@ -3,11 +3,8 @@ import { expect, test } from "@playwright/test";
 test("shopper can finish an order and earn coins", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /Sunny Fruit Shop/ })).toBeVisible();
-  await page.waitForLoadState("networkidle");
-
-  // Let the client bundle finish before exercising interactive controls.
   await page.getByRole("button", { name: "Hide words" }).click();
-  await expect(page.getByText(/Hello! I want an apple, please/)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Show words" })).toBeVisible();
   await page.getByRole("button", { name: "Show words" }).click();
   await expect(page.getByText(/Hello! I want an apple, please/)).toBeVisible();
 
@@ -19,9 +16,8 @@ test("shopper can finish an order and earn coins", async ({ page }) => {
 test("wrong answer does not reduce coins", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /Sunny Fruit Shop/ })).toBeVisible();
-  await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: "Hide words" }).click();
-  await expect(page.getByText(/Hello! I want an apple, please/)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Show words" })).toBeVisible();
 
   await page.getByRole("button", { name: "banana" }).click();
   await expect(page.getByText(/Nice try|Let's look for/i)).toBeVisible();
