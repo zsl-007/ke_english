@@ -5,7 +5,7 @@ import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { CUSTOMER_ORDERS, FRUITS } from "@/content/fruits";
 import { resolveSelection, type Order } from "@/game/order";
 import { getProgressSnapshot, getServerProgressSnapshot, recordAttempt, saveProgress, subscribeProgress } from "@/game/progress";
-import { projectVocabularyMastery } from "@/game/mastery";
+import { buildReviewQueue, projectVocabularyMastery } from "@/game/mastery";
 
 const REWARD = 3;
 
@@ -90,7 +90,11 @@ export function FruitShop() {
 
   function nextOrder() {
     orderRunIndex.current += 1;
-    const nextIndex = (orderIndex + 1) % CUSTOMER_ORDERS.length;
+    const reviewQueue = buildReviewQueue(projectVocabularyMastery(getProgressSnapshot().learningEvents), new Date());
+    const dueIndex = reviewQueue
+      .map((item) => CUSTOMER_ORDERS.findIndex((candidate) => candidate.fruitId === item.vocabularyId))
+      .find((index) => index >= 0);
+    const nextIndex = dueIndex ?? (orderIndex + 1) % CUSTOMER_ORDERS.length;
     const next = CUSTOMER_ORDERS[nextIndex];
     setOrderIndex(nextIndex);
     setOrder({
