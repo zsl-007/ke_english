@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { CUSTOMER_ORDERS, FRUITS } from "@/content/fruits";
 import { resolveSelection, type Order } from "@/game/order";
@@ -75,10 +76,10 @@ export function FruitShop() {
   return (
     <main className="game-shell">
       <header className="topbar">
-        <a className="brand" href="/" aria-label="Ke English home">
+        <Link className="brand" href="/" aria-label="Ke English home">
           <span className="brand-mark">K</span>
           <span>Ke English</span>
-        </a>
+        </Link>
         <div className="topbar-right">
           <span className="level-pill">🌱 Little Shopkeeper</span>
           <span className="coin-pill" aria-label={`${coins} coins`}>🪙 {coins}</span>
