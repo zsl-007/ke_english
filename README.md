@@ -5,7 +5,7 @@ A gentle, game-based English learning world for children. The first playable exp
 ## Current status
 
 - Product and engineering baseline: see [docs/](./docs/).
-- Phase 0 foundation and first Fruit Shop interaction prototype are being built.
+- Phase 0 foundation and first Fruit Shop interaction prototype are in progress. The current scene uses temporary emoji art to validate the learning loop; original 3D assets and a richer scene are a later, deliberate milestone.
 - Local-first; no account, ads, analytics trackers, or AI API required.
 
 ## Requirements
