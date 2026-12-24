@@ -125,7 +125,7 @@ export function getProgressSnapshot(): PlayerProgress {
   try {
     raw = window.localStorage.getItem(PROGRESS_STORAGE_KEY);
   } catch {
-    return EMPTY_PROGRESS;
+    return cachedProgress;
   }
   if (raw !== cachedRaw) {
     cachedRaw = raw;
@@ -152,7 +152,11 @@ export function subscribeProgress(callback: () => void): () => void {
 
 export function saveProgress(progress: PlayerProgress): void {
   const raw = JSON.stringify(progress);
-  window.localStorage.setItem(PROGRESS_STORAGE_KEY, raw);
+  try {
+    window.localStorage.setItem(PROGRESS_STORAGE_KEY, raw);
+  } catch {
+    // Keep this session playable even when browser storage is unavailable.
+  }
   cachedRaw = raw;
   cachedProgress = progress;
   window.dispatchEvent(new Event("ke-english-progress"));
