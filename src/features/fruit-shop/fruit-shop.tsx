@@ -5,6 +5,7 @@ import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { CUSTOMER_ORDERS, FRUITS } from "@/content/fruits";
 import { resolveSelection, type Order } from "@/game/order";
 import { getProgressSnapshot, getServerProgressSnapshot, recordAttempt, saveProgress, subscribeProgress } from "@/game/progress";
+import { projectVocabularyMastery } from "@/game/mastery";
 
 const REWARD = 3;
 
@@ -12,6 +13,9 @@ export function FruitShop() {
   const [orderIndex, setOrderIndex] = useState(0);
   const progress = useSyncExternalStore(subscribeProgress, getProgressSnapshot, getServerProgressSnapshot);
   const coins = progress.coins;
+  const mastery = useMemo(() => projectVocabularyMastery(progress.learningEvents), [progress.learningEvents]);
+  const practicedWords = mastery.length;
+  const growingWords = mastery.filter((item) => item.score < 60).length;
   const [message, setMessage] = useState("Listen to your customer, then choose the fruit!");
   const sessionId = useRef<string | null>(null);
   const [showCaption, setShowCaption] = useState(true);
@@ -117,6 +121,11 @@ export function FruitShop() {
           <p className="subtitle">A little English, a lot of happy moments.</p>
         </div>
         <div className="parrot" aria-hidden="true">🦜</div>
+      </section>
+
+      <section className="learning-strip" aria-label="Learning progress" aria-live="polite">
+        <span>📖 Words explored: <strong>{practicedWords}</strong></span>
+        <span>🌱 Growing: <strong>{growingWords}</strong></span>
       </section>
 
       <section className="shop-scene" aria-label="Fruit shop game">
