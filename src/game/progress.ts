@@ -14,7 +14,7 @@ export type LearningEvent = {
 export type WalletTransaction = {
   id: string;
   amount: number;
-  type: "order_reward";
+  type: "order_reward" | "pet_purchase";
   referenceId: string;
   createdAt: string;
 };
@@ -25,6 +25,7 @@ export type PlayerProgress = {
   completedOrders: number;
   learningEvents: LearningEvent[];
   walletTransactions: WalletTransaction[];
+  ownedPetIds: string[];
 };
 
 export const EMPTY_PROGRESS: PlayerProgress = {
@@ -33,6 +34,7 @@ export const EMPTY_PROGRESS: PlayerProgress = {
   completedOrders: 0,
   learningEvents: [],
   walletTransactions: [],
+  ownedPetIds: [],
 };
 
 export function parseProgress(value: string | null): PlayerProgress {
@@ -50,13 +52,21 @@ export function parseProgress(value: string | null): PlayerProgress {
       !Array.isArray(candidate.learningEvents) ||
       !Array.isArray(candidate.walletTransactions)
     ) return EMPTY_PROGRESS;
-    const walletTransactions = candidate.walletTransactions.filter(isWalletTransaction);
+    const seenTransactions = new Set<string>();
+    const walletTransactions = candidate.walletTransactions.filter((transaction) => {
+      if (!isWalletTransaction(transaction) || seenTransactions.has(transaction.id)) return false;
+      seenTransactions.add(transaction.id);
+      return true;
+    });
+    const coins = walletTransactions.reduce((total, transaction) => total + transaction.amount, 0);
+    if (coins < 0) return EMPTY_PROGRESS;
     return {
       version: 1,
-      coins: walletTransactions.reduce((total, transaction) => total + transaction.amount, 0),
-      completedOrders: walletTransactions.length,
+      coins,
+      completedOrders: walletTransactions.filter((item) => item.type === "order_reward").length,
       learningEvents: candidate.learningEvents.filter(isLearningEvent),
       walletTransactions,
+      ownedPetIds: [...new Set(walletTransactions.filter((item) => item.type === "pet_purchase").map((item) => item.referenceId))],
     };
   } catch {
     return EMPTY_PROGRESS;
@@ -81,8 +91,8 @@ function isWalletTransaction(value: unknown): value is WalletTransaction {
   const transaction = value as Partial<WalletTransaction>;
   return typeof transaction.id === "string" &&
     Number.isSafeInteger(transaction.amount) &&
-    transaction.amount! > 0 &&
-    transaction.type === "order_reward" &&
+    ((transaction.type === "order_reward" && transaction.amount! > 0) ||
+      (transaction.type === "pet_purchase" && transaction.amount! < 0)) &&
     typeof transaction.referenceId === "string" &&
     typeof transaction.createdAt === "string";
 }
@@ -116,6 +126,7 @@ export function recordAttempt(
     completedOrders: progress.completedOrders + 1,
     learningEvents,
     walletTransactions: [...progress.walletTransactions, transaction],
+    ownedPetIds: progress.ownedPetIds,
   };
 }
 
@@ -162,4 +173,40 @@ export function saveProgress(progress: PlayerProgress): void {
   cachedRaw = raw;
   cachedProgress = progress;
   window.dispatchEvent(new Event("ke-english-progress"));
+}
+
+export type PetPurchaseResult = {
+  status: "purchased" | "already_owned" | "insufficient_funds" | "invalid_price";
+  progress: PlayerProgress;
+};
+
+export function purchasePet(
+  progress: PlayerProgress,
+  petId: string,
+  price: number,
+  createdAt = new Date().toISOString(),
+): PetPurchaseResult {
+  if (!petId || !Number.isSafeInteger(price) || price <= 0) {
+    return { status: "invalid_price", progress };
+  }
+  if (progress.ownedPetIds.includes(petId)) {
+    return { status: "already_owned", progress };
+  }
+  if (progress.coins < price) {
+    return { status: "insufficient_funds", progress };
+  }
+  const transaction: WalletTransaction = {
+    id: `pet_purchase:${petId}`,
+    amount: -price,
+    type: "pet_purchase",
+    referenceId: petId,
+    createdAt,
+  };
+  const next: PlayerProgress = {
+    ...progress,
+    coins: progress.coins - price,
+    walletTransactions: [...progress.walletTransactions, transaction],
+    ownedPetIds: [...progress.ownedPetIds, petId],
+  };
+  return { status: "purchased", progress: next };
 }
