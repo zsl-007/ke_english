@@ -1,15 +1,36 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CUSTOMER_ORDERS, FRUITS } from "@/content/fruits";
 import { resolveSelection, type Order } from "@/game/order";
+import { EMPTY_PROGRESS, PROGRESS_STORAGE_KEY, parseProgress, recordAttempt } from "@/game/progress";
 
 const REWARD = 3;
 
 export function FruitShop() {
   const [orderIndex, setOrderIndex] = useState(0);
-  const [coins, setCoins] = useState(0);
+  const [progress, setProgress] = useState(EMPTY_PROGRESS);
+  const [progressLoaded, setProgressLoaded] = useState(false);
+  const coins = progress.coins;
+
+  useEffect(() => {
+    try {
+      setProgress(parseProgress(window.localStorage.getItem(PROGRESS_STORAGE_KEY)));
+    } catch {
+      setProgress(EMPTY_PROGRESS);
+    }
+    setProgressLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!progressLoaded) return;
+    try {
+      window.localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(progress));
+    } catch {
+      setMessage("Your browser could not save progress on this device.");
+    }
+  }, [progress, progressLoaded]);
   const [message, setMessage] = useState("Listen to your customer, then choose the fruit!");
   const [showCaption, setShowCaption] = useState(true);
   const [order, setOrder] = useState<Order>(() => ({
@@ -47,6 +68,16 @@ export function FruitShop() {
     if (result.type === "ignored") return;
     if (result.type === "incorrect") {
       setOrder(result.order);
+      setProgress((previous) => recordAttempt(previous, {
+        id: `${order.id}:attempt:${result.order.attempts}`,
+        orderId: order.id,
+        vocabularyId: target.id,
+        selectedVocabularyId: fruitId,
+        correct: false,
+        attemptNumber: result.order.attempts,
+        hintLevel: order.hintLevel,
+        createdAt: new Date().toISOString(),
+      }, REWARD));
       setMessage(
         result.order.hintLevel === 1
           ? "Nice try! Let's listen once more. You can do it!"
@@ -55,7 +86,16 @@ export function FruitShop() {
       return;
     }
     setOrder(result.order);
-    setCoins((value) => value + result.reward);
+    setProgress((previous) => recordAttempt(previous, {
+      id: `${order.id}:attempt:${order.attempts + 1}`,
+      orderId: order.id,
+      vocabularyId: target.id,
+      selectedVocabularyId: fruitId,
+      correct: true,
+      attemptNumber: order.attempts + 1,
+      hintLevel: order.hintLevel,
+      createdAt: new Date().toISOString(),
+    }, result.reward));
     setMessage(`Wonderful! ${target.name} delivered. You earned ${result.reward} coins!`);
   }
 
@@ -83,6 +123,7 @@ export function FruitShop() {
         <div className="topbar-right">
           <span className="level-pill">🌱 Little Shopkeeper</span>
           <span className="coin-pill" aria-label={`${coins} coins`}>🪙 {coins}</span>
+          <span className="level-pill" aria-label={`${progress.completedOrders} completed orders`}>📚 {progress.completedOrders}</span>
         </div>
       </header>
 
