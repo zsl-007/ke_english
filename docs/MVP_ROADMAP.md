@@ -1,8 +1,31 @@
 # MVP 开发路线图与验收标准
 
 - 版本：1.0
-- 当前阶段：设计基线完成后进入工程初始化
+- 当前阶段：阶段 0 核心工程基线已搭建；阶段 1 交互原型开发中
 - 开发策略：小步交付，每个阶段必须能运行、能测试、能回退。
+
+## 0.1 执行进度（2026-12-24）
+
+### 已完成
+- Next.js 16.5.3 + React + TypeScript 工程骨架。
+- ESLint 9 原生 flat config、严格 TypeScript 配置。
+- Vitest 单元测试与 Playwright 浏览器测试框架。
+- GitHub Actions 质量检查和浏览器冒烟测试工作流。
+- 响应式水果商店首屏、12 种水果内容、6 个顾客订单样例。
+- 浏览器英语语音朗读、字幕开关、选择反馈、渐进提示、订单金币原型。
+- 首轮 CI 的 lint、typecheck、unit tests、production build 全部通过。
+
+### 仍在进行
+- Playwright 端到端交互测试：首轮测试暴露了客户端 hydration 等待问题，已调整测试先验证字幕交互后再选择水果，正在复跑。
+- 生产依赖安全审计：已加入 CI 检查，等待结果。
+- npm lockfile 尚未提交，需在工程基线收尾时补齐。
+
+### 明确尚未完成（不可视为 MVP）
+- 当前水果商店使用 emoji 占位素材和 CSS 场景，不是最终 3D 美术。
+- 语音使用浏览器 Speech Synthesis，不是审校过的固定录音资产。
+- 学习事件、掌握度、复习队列和金币流水尚未接入持久化存储。
+- 金币目前仅为页面会话状态，刷新会重置；尚不能解锁宠物。
+- 尚未完成真实 iPhone/iPad/Android 设备验收。
 
 ## 1. 阶段总览
 
@@ -18,13 +41,13 @@
 
 ### 阶段 0：工程基线
 - [ ] 检查仓库默认分支和项目设置。
-- [ ] 初始化 Next.js + TypeScript。
+- [x] 初始化 Next.js + TypeScript。
 - [ ] 固定包管理器并提交 lockfile。
-- [ ] 配置 ESLint、格式化、TypeScript strict。
-- [ ] 建立 Vitest 与 Playwright。
-- [ ] 建立 README、贡献/开发说明、环境变量模板。
-- [ ] 配置 CI：lint、typecheck、unit tests、build。
-- [ ] 建立基础设计 token 和响应式断点。
+- [x] 配置 ESLint、TypeScript strict（格式化工具待后续统一）。
+- [x] 建立 Vitest 与 Playwright。
+- [x] 建立 README、开发说明、环境变量模板。
+- [x] 配置 CI：lint、typecheck、unit tests、build（生产依赖审计正在加入验证）。
+- [x] 建立基础设计 token 和响应式断点。
 
 验收：新环境按 README 可安装依赖、启动开发服务并通过全部基础检查。
 
