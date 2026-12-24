@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EMPTY_PROGRESS, parseProgress, recordAttempt, type LearningEvent } from "./progress";
+import { EMPTY_PROGRESS, parseProgress, purchasePet, recordAttempt, type LearningEvent } from "./progress";
 
 const event: LearningEvent = {
   id: "order-1:attempt-1",
@@ -50,6 +50,21 @@ describe("player progress ledger", () => {
     const earned = recordAttempt(EMPTY_PROGRESS, { ...event, id: "invalid-reward", correct: true }, -10);
     expect(earned.coins).toBe(0);
     expect(earned.walletTransactions).toHaveLength(0);
+  });
+
+  it("allows an affordable pet purchase exactly once and derives ownership from the ledger", () => {
+    const earned = recordAttempt(EMPTY_PROGRESS, { ...event, id: "reward", correct: true }, 6);
+    const purchase = purchasePet(earned, "parrot", 6, "2026-12-24T11:00:00.000Z");
+    expect(purchase.status).toBe("purchased");
+    expect(purchase.progress.coins).toBe(0);
+    expect(purchase.progress.ownedPetIds).toEqual(["parrot"]);
+    expect(purchasePet(purchase.progress, "parrot", 6).status).toBe("already_owned");
+    expect(parseProgress(JSON.stringify(purchase.progress)).ownedPetIds).toEqual(["parrot"]);
+  });
+
+  it("does not allow purchases with insufficient funds or invalid prices", () => {
+    expect(purchasePet(EMPTY_PROGRESS, "dinosaur", 4).status).toBe("insufficient_funds");
+    expect(purchasePet(EMPTY_PROGRESS, "dinosaur", -1).status).toBe("invalid_price");
   });
 
   it("round-trips valid data through JSON", () => {
