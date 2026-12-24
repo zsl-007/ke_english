@@ -28,7 +28,7 @@ test("wrong answer does not reduce coins", async ({ page }) => {
   await expect(page.getByLabel("0 coins")).toBeVisible();
   await page.reload();
   await expect(page.getByLabel("0 coins")).toBeVisible();
-  await expect(page.getByText(/Words explored:\\s*1/)).toBeVisible();
+  await expect(page.getByText(/Words explored:\s*1/)).toBeVisible();
 });
 
 test("shopper can adopt a companion with earned coins", async ({ page }) => {
