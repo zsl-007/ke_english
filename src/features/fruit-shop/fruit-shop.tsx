@@ -64,7 +64,7 @@ export function FruitShop() {
         selectedVocabularyId: fruitId,
         correct: false,
         attemptNumber: result.order.attempts,
-        hintLevel: order.hintLevel,
+        hintLevel: result.order.hintLevel,
         createdAt: new Date().toISOString(),
       }, REWARD));
       setMessage(
@@ -77,7 +77,7 @@ export function FruitShop() {
     setOrder(result.order);
     saveProgress(recordAttempt(getProgressSnapshot(), {
       id: `${eventOrderId}:attempt:${order.attempts + 1}`,
-      orderId: `${sessionId.current}:${order.id}`,
+      orderId: eventOrderId,
       vocabularyId: target.id,
       selectedVocabularyId: fruitId,
       correct: true,
