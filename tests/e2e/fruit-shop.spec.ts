@@ -60,5 +60,5 @@ test("shopper can complete five different orders in one visit", async ({ page })
 
   await expect(page.getByLabel("15 coins")).toBeVisible();
   await expect(page.locator('[aria-label="5 completed orders"]')).toHaveAttribute("aria-label", "5 completed orders");
-  await expect(page.getByText(/Words explored:\\s*5/)).toBeVisible();
+  await expect(page.getByText(/Words explored:\s*5/)).toBeVisible();
 });
