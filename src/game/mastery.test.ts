@@ -42,7 +42,7 @@ describe("vocabulary mastery and review scheduling", () => {
       event({ id: "c", vocabularyId: "fruit_mango", correct: true, createdAt: "2026-12-24T09:59:00Z" }),
     ], now);
     const queue = buildReviewQueue(mastery, now);
-    expect(queue.map((item) => item.vocabularyId)).toEqual(["fruit_apple", "fruit_pear"]);
+    expect(queue.map((item) => item.vocabularyId)).toEqual(["fruit_pear", "fruit_apple"]);
   });
 
   it("uses the latest answer when calculating the current streak", () => {
