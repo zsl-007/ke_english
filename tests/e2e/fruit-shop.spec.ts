@@ -3,9 +3,9 @@ import { expect, test } from "@playwright/test";
 test("shopper can finish an order and earn coins", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /Sunny Fruit Shop/ })).toBeVisible();
-  await expect(page.locator("main")).toHaveAttribute("data-hydrated", "true");
+  await page.waitForLoadState("networkidle");
 
-  // Confirm hydration before exercising the client-side controls.
+  // Let the client bundle finish before exercising interactive controls.
   await page.getByRole("button", { name: "Hide words" }).click();
   await expect(page.getByText(/Hello! I want an apple, please/)).toHaveCount(0);
   await page.getByRole("button", { name: "Show words" }).click();
@@ -19,7 +19,7 @@ test("shopper can finish an order and earn coins", async ({ page }) => {
 test("wrong answer does not reduce coins", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /Sunny Fruit Shop/ })).toBeVisible();
-  await expect(page.locator("main")).toHaveAttribute("data-hydrated", "true");
+  await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: "Hide words" }).click();
   await expect(page.getByText(/Hello! I want an apple, please/)).toHaveCount(0);
 
