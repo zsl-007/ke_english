@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { CUSTOMER_ORDERS, FRUITS } from "@/content/fruits";
 import { resolveSelection, type Order } from "@/game/order";
-import { EMPTY_PROGRESS, getProgressSnapshot, getServerProgressSnapshot, recordAttempt, saveProgress, subscribeProgress } from "@/game/progress";
+import { getProgressSnapshot, getServerProgressSnapshot, recordAttempt, saveProgress, subscribeProgress } from "@/game/progress";
 
 const REWARD = 3;
 
@@ -13,7 +13,7 @@ export function FruitShop() {
   const progress = useSyncExternalStore(subscribeProgress, getProgressSnapshot, getServerProgressSnapshot);
   const coins = progress.coins;
   const [message, setMessage] = useState("Listen to your customer, then choose the fruit!");
-  const [sessionId] = useState(() => typeof window === "undefined" ? "server-session" : window.crypto.randomUUID());
+  const sessionId = useRef<string | null>(null);
   const [showCaption, setShowCaption] = useState(true);
   const [order, setOrder] = useState<Order>(() => ({
     id: CUSTOMER_ORDERS[0].id,
@@ -47,12 +47,13 @@ export function FruitShop() {
 
   function chooseFruit(fruitId: string) {
     const result = resolveSelection(order, fruitId, REWARD);
+    if (result.type !== "ignored") sessionId.current ??= window.crypto.randomUUID();
     if (result.type === "ignored") return;
     if (result.type === "incorrect") {
       setOrder(result.order);
       saveProgress(recordAttempt(getProgressSnapshot(), {
-        id: `${sessionId}:${order.id}:attempt:${result.order.attempts}`,
-        orderId: `${sessionId}:${order.id}`,
+        id: `${sessionId.current}:${order.id}:attempt:${result.order.attempts}`,
+        orderId: `${sessionId.current}:${order.id}`,
         vocabularyId: target.id,
         selectedVocabularyId: fruitId,
         correct: false,
@@ -68,9 +69,9 @@ export function FruitShop() {
       return;
     }
     setOrder(result.order);
-    setProgress((previous) => recordAttempt(previous, {
-      id: `${sessionId}:${order.id}:attempt:${order.attempts + 1}`,
-      orderId: order.id,
+    saveProgress(recordAttempt(getProgressSnapshot(), {
+      id: `${sessionId.current}:${order.id}:attempt:${order.attempts + 1}`,
+      orderId: `${sessionId.current}:${order.id}`,
       vocabularyId: target.id,
       selectedVocabularyId: fruitId,
       correct: true,
