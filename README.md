@@ -24,6 +24,8 @@ Open http://localhost:3000.
 
 ## Quality checks
 
+The project targets the maintained Next.js 16.5.3 security release and Node.js 22. The browser smoke test workflow is maintained separately from the fast quality workflow.
+
 ```bash
 npm run lint
 npm run typecheck
