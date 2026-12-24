@@ -47,7 +47,8 @@ export function projectVocabularyMastery(
     const attempts = ordered.length;
     const accuracy = attempts ? correctAttempts.length / attempts : 0;
     const independence = attempts ? firstTryCorrect.length / attempts : 0;
-    const score = Math.round(Math.min(100, accuracy * 55 + independence * 45));
+    const evidenceConfidence = Math.min(1, attempts / 5);
+    const score = Math.round(Math.min(100, accuracy * 55 + independence * 45) * evidenceConfidence);
     const latest = ordered[ordered.length - 1];
     const lastPracticedAt = latest?.createdAt ?? now.toISOString();
 
