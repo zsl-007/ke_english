@@ -19,12 +19,13 @@
 - 最近一次完整 CI（commit `6548568`）的生产依赖审计、lint、typecheck、单元测试、production build，以及桌面/Pixel 5 Playwright 冒烟测试均通过；之后新增学习复习逻辑的测试仍在复跑。
 - npm lockfile 尚未提交，需在工程基线收尾时补齐。
 
-### 明确尚未完成（不可视为 MVP）
+### 当前限制与尚未完成（不可视为 MVP）
 - 当前水果商店使用 emoji 占位素材和 CSS 场景，不是最终 3D 美术。
 - 语音使用浏览器 Speech Synthesis，不是审校过的固定录音资产。
 - 学习事件和金币奖励流水已接入 localStorage v1；刷新可恢复本机进度。
 - 已加入保守的掌握度投影、按错误/提示/独立答对安排复习时间，并在下一位顾客订单中优先抽取已到期词汇；新逻辑的最新 CI 正在复跑。
-- 已加入鹦鹉、恐龙、兔子三种伙伴的固定金币解锁；购买写入钱包负向流水，余额不足和重复购买均被领域逻辑拦截。\n- 家长数据管理、云同步仍未完成。
+- 已加入鹦鹉、恐龙、兔子三种伙伴的固定金币解锁；购买写入钱包负向流水，余额不足和重复购买均被领域逻辑拦截。
+- 家长数据管理、云同步仍未完成。
 - 尚未完成真实 iPhone/iPad/Android 设备验收。
 
 ## 1. 阶段总览
@@ -46,7 +47,7 @@
 - [x] 配置 ESLint、TypeScript strict（格式化工具待后续统一）。
 - [x] 建立 Vitest 与 Playwright。
 - [x] 建立 README、开发说明、环境变量模板。
-- [x] 配置 CI：lint、typecheck、unit tests、build（生产依赖审计正在加入验证）。
+- [x] 配置 CI：生产依赖审计、lint、typecheck、unit tests、production build。
 - [x] 建立基础设计 token 和响应式断点。
 
 验收：新环境按 README 可安装依赖、启动开发服务并通过全部基础检查。
