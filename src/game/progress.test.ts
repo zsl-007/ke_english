@@ -38,6 +38,20 @@ describe("player progress ledger", () => {
     expect(replayed.completedOrders).toBe(1);
   });
 
+  it("rebuilds the wallet from its ledger instead of trusting a stale cached balance", () => {
+    const earned = recordAttempt(EMPTY_PROGRESS, { ...event, id: "earned", orderId: "session:order-1", correct: true }, 3);
+    const tampered = { ...earned, coins: 999, completedOrders: 99 };
+    const restored = parseProgress(JSON.stringify(tampered));
+    expect(restored.coins).toBe(3);
+    expect(restored.completedOrders).toBe(1);
+  });
+
+  it("does not create a transaction for an invalid reward amount", () => {
+    const earned = recordAttempt(EMPTY_PROGRESS, { ...event, id: "invalid-reward", correct: true }, -10);
+    expect(earned.coins).toBe(0);
+    expect(earned.walletTransactions).toHaveLength(0);
+  });
+
   it("round-trips valid data through JSON", () => {
     const next = recordAttempt(EMPTY_PROGRESS, event, 3);
     expect(parseProgress(JSON.stringify(next))).toEqual(next);
