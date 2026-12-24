@@ -19,7 +19,7 @@ function event(overrides: Partial<LearningEvent> = {}): LearningEvent {
 describe("vocabulary mastery and review scheduling", () => {
   it("does not mark a single correct answer as full mastery", () => {
     const [apple] = projectVocabularyMastery([event()], new Date("2026-12-20T10:01:00Z"));
-    expect(apple.score).toBe(100);
+    expect(apple.score).toBe(20);
     expect(apple.consecutiveCorrect).toBe(1);
     expect(apple.nextReviewAt).toBe("2026-12-22T10:00:00.000Z");
   });
