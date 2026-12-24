@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { CUSTOMER_ORDERS, FRUITS } from "@/content/fruits";
+import { COMPANIONS } from "@/content/companions";
 import { resolveSelection, type Order } from "@/game/order";
-import { getProgressSnapshot, getServerProgressSnapshot, recordAttempt, saveProgress, subscribeProgress } from "@/game/progress";
+import { getProgressSnapshot, getServerProgressSnapshot, purchasePet, recordAttempt, saveProgress, subscribeProgress } from "@/game/progress";
 import { buildReviewQueue, projectVocabularyMastery } from "@/game/mastery";
 
 const REWARD = 3;
@@ -172,6 +173,35 @@ export function FruitShop() {
           </div>
         </div>
         <div className="scene-footer"><span>🌼 Fresh from the garden</span><span>🐾 Your shop, your adventure</span></div>
+      </section>
+
+      <section className="companion-corner" aria-label="Companion garden">
+        <div className="companion-heading">
+          <div><p className="eyebrow">FRIENDS FOR YOUR ADVENTURE</p><h2>Companion Garden</h2></div>
+          <span>Choose a little helper with your coins</span>
+        </div>
+        <div className="companion-grid">
+          {COMPANIONS.map((companion) => {
+            const owned = progress.ownedPetIds.includes(companion.id);
+            return (
+              <article className="companion-card" key={companion.id}>
+                <div className="companion-avatar" aria-hidden="true">{companion.emoji}</div>
+                <div className="companion-copy"><h3>{companion.name} <span>{companion.species}</span></h3><p>{companion.description}</p></div>
+                <button
+                  className={owned ? "companion-button owned" : "companion-button"}
+                  disabled={owned || coins < companion.price}
+                  onClick={() => {
+                    const result = purchasePet(getProgressSnapshot(), companion.id, companion.price);
+                    if (result.status === "purchased") {
+                      saveProgress(result.progress);
+                      setMessage(`${companion.name} is now your friend. Welcome to the garden!`);
+                    }
+                  }}
+                >{owned ? "✓ Your friend" : coins < companion.price ? `Need ${companion.price} coins` : `Adopt · ${companion.price} coins`}</button>
+              </article>
+            );
+          })}
+        </div>
       </section>
 
       <section className="feedback-row" aria-live="polite">
