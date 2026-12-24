@@ -11,6 +11,9 @@ test("shopper can finish an order and earn coins", async ({ page }) => {
   await page.getByRole("button", { name: "apple" }).click();
   await expect(page.getByText(/Wonderful! apple delivered/i)).toBeVisible();
   await expect(page.getByLabel("3 coins")).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("3 coins")).toBeVisible();
+  await expect(page.getByLabel("1 completed orders")).toBeVisible();
 });
 
 test("wrong answer does not reduce coins", async ({ page }) => {
@@ -22,4 +25,7 @@ test("wrong answer does not reduce coins", async ({ page }) => {
   await page.getByRole("button", { name: "banana" }).click();
   await expect(page.getByText(/Nice try|Let's look for/i)).toBeVisible();
   await expect(page.getByLabel("0 coins")).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("0 coins")).toBeVisible();
+  await expect(page.getByText(/Words explored:\\s*1/)).toBeVisible();
 });
