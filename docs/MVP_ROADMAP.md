@@ -13,10 +13,10 @@
 - GitHub Actions 质量检查和浏览器冒烟测试工作流。
 - 响应式水果商店首屏、12 种水果内容、6 个顾客订单样例。
 - 浏览器英语语音朗读、字幕开关、选择反馈、渐进提示、订单金币原型。
-- 首轮 CI 的 lint、typecheck、unit tests、production build 全部通过。
+- CI 的生产依赖审计、lint、typecheck、单元测试、production build 均通过；桌面与移动端 Playwright 冒烟测试也已在生产构建服务器上通过。
 
 ### 仍在进行
-- Playwright 端到端交互测试：首轮测试暴露了客户端 hydration 时序问题；已增加 hydration 状态标记并让测试等待客户端就绪，最新桌面/移动端复跑正在进行。
+- Playwright 端到端冒烟测试：已改为使用 production build + start，桌面与 Pixel 5 项目均通过。
 - 生产依赖安全审计：CI 的 `npm audit --omit=dev --audit-level=high` 已通过。
 - npm lockfile 尚未提交，需在工程基线收尾时补齐。
 
@@ -66,10 +66,10 @@
 
 ### 阶段 2：学习与奖励闭环
 - [ ] 订单状态机和幂等结算。
-- [ ] 学习事件 schema 与本地存储。
+- [x] 学习事件 schema 与本地存储（localStorage v1）。
 - [ ] 掌握度投影和复习调度 v1。
 - [ ] 混淆词对识别（如 pear / peach）。
-- [ ] 金币流水与余额派生。
+- [x] 金币奖励流水与余额派生（订单奖励幂等）；消费流水待宠物商店阶段实现。
 - [ ] 伙伴图鉴、固定价格解锁和拥有状态。
 - [ ] 首批鹦鹉、恐龙、兔子伙伴。
 - [ ] 关卡难度配置 L1-L5。
