@@ -16,8 +16,8 @@
 - 首轮 CI 的 lint、typecheck、unit tests、production build 全部通过。
 
 ### 仍在进行
-- Playwright 端到端交互测试：首轮测试暴露了客户端 hydration 等待问题，已调整测试先验证字幕交互后再选择水果，正在复跑。
-- 生产依赖安全审计：已加入 CI 检查，等待结果。
+- Playwright 端到端交互测试：首轮测试暴露了客户端 hydration 时序问题；已增加 hydration 状态标记并让测试等待客户端就绪，最新桌面/移动端复跑正在进行。
+- 生产依赖安全审计：CI 的 `npm audit --omit=dev --audit-level=high` 已通过。
 - npm lockfile 尚未提交，需在工程基线收尾时补齐。
 
 ### 明确尚未完成（不可视为 MVP）
