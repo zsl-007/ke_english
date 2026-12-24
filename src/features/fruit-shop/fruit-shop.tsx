@@ -12,9 +12,11 @@ export function FruitShop() {
   const [orderIndex, setOrderIndex] = useState(0);
   const [progress, setProgress] = useState(EMPTY_PROGRESS);
   const [progressLoaded, setProgressLoaded] = useState(false);
+  const [sessionId, setSessionId] = useState("session-pending");
   const coins = progress.coins;
 
   useEffect(() => {
+    setSessionId(window.crypto.randomUUID());
     try {
       setProgress(parseProgress(window.localStorage.getItem(PROGRESS_STORAGE_KEY)));
     } catch {
@@ -69,8 +71,8 @@ export function FruitShop() {
     if (result.type === "incorrect") {
       setOrder(result.order);
       setProgress((previous) => recordAttempt(previous, {
-        id: `${order.id}:attempt:${result.order.attempts}`,
-        orderId: order.id,
+        id: `${sessionId}:${order.id}:attempt:${result.order.attempts}`,
+        orderId: `${sessionId}:${order.id}`,
         vocabularyId: target.id,
         selectedVocabularyId: fruitId,
         correct: false,
@@ -87,7 +89,7 @@ export function FruitShop() {
     }
     setOrder(result.order);
     setProgress((previous) => recordAttempt(previous, {
-      id: `${order.id}:attempt:${order.attempts + 1}`,
+      id: `${sessionId}:${order.id}:attempt:${order.attempts + 1}`,
       orderId: order.id,
       vocabularyId: target.id,
       selectedVocabularyId: fruitId,
