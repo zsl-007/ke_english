@@ -116,3 +116,44 @@ export function recordAttempt(
     walletTransactions: [...progress.walletTransactions, transaction],
   };
 }
+
+let cachedRaw: string | null | undefined;
+let cachedProgress: PlayerProgress = EMPTY_PROGRESS;
+
+export function getProgressSnapshot(): PlayerProgress {
+  let raw: string | null;
+  try {
+    raw = window.localStorage.getItem(PROGRESS_STORAGE_KEY);
+  } catch {
+    return EMPTY_PROGRESS;
+  }
+  if (raw !== cachedRaw) {
+    cachedRaw = raw;
+    cachedProgress = parseProgress(raw);
+  }
+  return cachedProgress;
+}
+
+export function getServerProgressSnapshot(): PlayerProgress {
+  return EMPTY_PROGRESS;
+}
+
+export function subscribeProgress(callback: () => void): () => void {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === PROGRESS_STORAGE_KEY || event.key === null) callback();
+  };
+  window.addEventListener("storage", onStorage);
+  window.addEventListener("ke-english-progress", callback);
+  return () => {
+    window.removeEventListener("storage", onStorage);
+    window.removeEventListener("ke-english-progress", callback);
+  };
+}
+
+export function saveProgress(progress: PlayerProgress): void {
+  const raw = JSON.stringify(progress);
+  window.localStorage.setItem(PROGRESS_STORAGE_KEY, raw);
+  cachedRaw = raw;
+  cachedProgress = progress;
+  window.dispatchEvent(new Event("ke-english-progress"));
+}
