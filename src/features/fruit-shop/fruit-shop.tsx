@@ -18,6 +18,7 @@ export function FruitShop() {
   const growingWords = mastery.filter((item) => item.score < 60).length;
   const [message, setMessage] = useState("Listen to your customer, then choose the fruit!");
   const sessionId = useRef<string | null>(null);
+  const orderRunIndex = useRef(0);
   const [showCaption, setShowCaption] = useState(true);
   const [order, setOrder] = useState<Order>(() => ({
     id: CUSTOMER_ORDERS[0].id,
@@ -52,12 +53,13 @@ export function FruitShop() {
   function chooseFruit(fruitId: string) {
     const result = resolveSelection(order, fruitId, REWARD);
     if (result.type !== "ignored") sessionId.current ??= window.crypto.randomUUID();
+    const eventOrderId = `${sessionId.current}:${order.id}:${orderRunIndex.current}`;
     if (result.type === "ignored") return;
     if (result.type === "incorrect") {
       setOrder(result.order);
       saveProgress(recordAttempt(getProgressSnapshot(), {
-        id: `${sessionId.current}:${order.id}:attempt:${result.order.attempts}`,
-        orderId: `${sessionId.current}:${order.id}`,
+        id: `${eventOrderId}:attempt:${result.order.attempts}`,
+        orderId: eventOrderId,
         vocabularyId: target.id,
         selectedVocabularyId: fruitId,
         correct: false,
@@ -74,7 +76,7 @@ export function FruitShop() {
     }
     setOrder(result.order);
     saveProgress(recordAttempt(getProgressSnapshot(), {
-      id: `${sessionId.current}:${order.id}:attempt:${order.attempts + 1}`,
+      id: `${eventOrderId}:attempt:${order.attempts + 1}`,
       orderId: `${sessionId.current}:${order.id}`,
       vocabularyId: target.id,
       selectedVocabularyId: fruitId,
@@ -87,6 +89,7 @@ export function FruitShop() {
   }
 
   function nextOrder() {
+    orderRunIndex.current += 1;
     const nextIndex = (orderIndex + 1) % CUSTOMER_ORDERS.length;
     const next = CUSTOMER_ORDERS[nextIndex];
     setOrderIndex(nextIndex);
