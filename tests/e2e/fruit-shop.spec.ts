@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 test("shopper can finish an order and earn coins", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /Sunny Fruit Shop/ })).toBeVisible();
+  await expect(page.locator("main")).toHaveAttribute("data-hydrated", "true");
 
   // Wait for the client component to hydrate by exercising a visible state toggle.
   await page.getByRole("button", { name: "Hide words" }).click();
