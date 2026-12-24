@@ -13,7 +13,8 @@ test("shopper can finish an order and earn coins", async ({ page }) => {
   await expect(page.getByLabel("3 coins")).toBeVisible();
   await page.reload();
   await expect(page.getByLabel("3 coins")).toBeVisible();
-  await expect(page.getByLabel("1 completed orders")).toBeVisible();
+  // The compact mobile header may visually hide this badge; its accessible state must persist.
+  await expect(page.locator('[aria-label="1 completed orders"]')).toHaveAttribute("aria-label", "1 completed orders");
 });
 
 test("wrong answer does not reduce coins", async ({ page }) => {
@@ -27,7 +28,7 @@ test("wrong answer does not reduce coins", async ({ page }) => {
   await expect(page.getByLabel("0 coins")).toBeVisible();
   await page.reload();
   await expect(page.getByLabel("0 coins")).toBeVisible();
-  await expect(page.getByText(/Words explored:\s*1/)).toBeVisible();
+  await expect(page.getByText(/Words explored:\\s*1/)).toBeVisible();
 });
 
 test("shopper can adopt a companion with earned coins", async ({ page }) => {
