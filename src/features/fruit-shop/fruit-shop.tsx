@@ -1,39 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { CUSTOMER_ORDERS, FRUITS } from "@/content/fruits";
 import { resolveSelection, type Order } from "@/game/order";
-import { EMPTY_PROGRESS, PROGRESS_STORAGE_KEY, parseProgress, recordAttempt } from "@/game/progress";
+import { EMPTY_PROGRESS, getProgressSnapshot, getServerProgressSnapshot, recordAttempt, saveProgress, subscribeProgress } from "@/game/progress";
 
 const REWARD = 3;
 
 export function FruitShop() {
   const [orderIndex, setOrderIndex] = useState(0);
-  const [progress, setProgress] = useState(EMPTY_PROGRESS);
-  const [progressLoaded, setProgressLoaded] = useState(false);
-  const [sessionId, setSessionId] = useState("session-pending");
+  const progress = useSyncExternalStore(subscribeProgress, getProgressSnapshot, getServerProgressSnapshot);
   const coins = progress.coins;
-
-  useEffect(() => {
-    setSessionId(window.crypto.randomUUID());
-    try {
-      setProgress(parseProgress(window.localStorage.getItem(PROGRESS_STORAGE_KEY)));
-    } catch {
-      setProgress(EMPTY_PROGRESS);
-    }
-    setProgressLoaded(true);
-  }, []);
-
-  useEffect(() => {
-    if (!progressLoaded) return;
-    try {
-      window.localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(progress));
-    } catch {
-      setMessage("Your browser could not save progress on this device.");
-    }
-  }, [progress, progressLoaded]);
   const [message, setMessage] = useState("Listen to your customer, then choose the fruit!");
+  const [sessionId] = useState(() => typeof window === "undefined" ? "server-session" : window.crypto.randomUUID());
   const [showCaption, setShowCaption] = useState(true);
   const [order, setOrder] = useState<Order>(() => ({
     id: CUSTOMER_ORDERS[0].id,
@@ -70,7 +50,7 @@ export function FruitShop() {
     if (result.type === "ignored") return;
     if (result.type === "incorrect") {
       setOrder(result.order);
-      setProgress((previous) => recordAttempt(previous, {
+      saveProgress(recordAttempt(getProgressSnapshot(), {
         id: `${sessionId}:${order.id}:attempt:${result.order.attempts}`,
         orderId: `${sessionId}:${order.id}`,
         vocabularyId: target.id,
