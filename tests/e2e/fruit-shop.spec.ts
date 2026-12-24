@@ -1,0 +1,16 @@
+import { expect, test } from "@playwright/test";
+
+test("shopper can finish an order and earn coins", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: /Sunny Fruit Shop/ })).toBeVisible();
+  await page.getByRole("button", { name: "apple" }).click();
+  await expect(page.getByText(/apple delivered/i)).toBeVisible();
+  await expect(page.getByLabel("3 coins")).toBeVisible();
+});
+
+test("wrong answer does not reduce coins", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "banana" }).click();
+  await expect(page.getByText(/Nice try|Let's look for/i)).toBeVisible();
+  await expect(page.getByLabel("0 coins")).toBeVisible();
+});
