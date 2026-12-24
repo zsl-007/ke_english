@@ -50,12 +50,13 @@ export function parseProgress(value: string | null): PlayerProgress {
       !Array.isArray(candidate.learningEvents) ||
       !Array.isArray(candidate.walletTransactions)
     ) return EMPTY_PROGRESS;
+    const walletTransactions = candidate.walletTransactions.filter(isWalletTransaction);
     return {
       version: 1,
-      coins: candidate.coins!,
-      completedOrders: candidate.completedOrders!,
+      coins: walletTransactions.reduce((total, transaction) => total + transaction.amount, 0),
+      completedOrders: walletTransactions.length,
       learningEvents: candidate.learningEvents.filter(isLearningEvent),
-      walletTransactions: candidate.walletTransactions.filter(isWalletTransaction),
+      walletTransactions,
     };
   } catch {
     return EMPTY_PROGRESS;
@@ -92,6 +93,7 @@ export function recordAttempt(
   reward: number,
 ): PlayerProgress {
   if (progress.learningEvents.some((item) => item.id === event.id)) return progress;
+  if (!Number.isSafeInteger(reward) || reward <= 0) return { ...progress, learningEvents: [...progress.learningEvents, event] };
 
   const learningEvents = [...progress.learningEvents, event];
   if (!event.correct) return { ...progress, learningEvents };
