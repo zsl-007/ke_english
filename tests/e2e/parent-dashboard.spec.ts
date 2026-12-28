@@ -41,3 +41,16 @@ test("parent can clear local progress only after confirmation", async ({ page })
   await expect(page.getByText("No practice recorded yet.")).toBeVisible();
   await expect(page.getByText("0", { exact: true }).first()).toBeVisible();
 });
+
+test("dismissing the clear confirmation preserves the learning record", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "apple" }).click();
+  await page.goto("/parents");
+  await page.getByLabel("What is 3 + 4?").fill("7");
+  await page.getByRole("button", { name: "Continue" }).click();
+  page.on("dialog", (dialog) => dialog.dismiss());
+  await page.getByRole("button", { name: "Clear this browser's progress" }).click();
+  await expect(page.getByRole("heading", { name: "Learning at a glance" })).toBeVisible();
+  await expect(page.getByText("No practice recorded yet.")).toHaveCount(0);
+  await expect(page.getByText("1", { exact: true }).first()).toBeVisible();
+});
