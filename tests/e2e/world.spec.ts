@@ -27,7 +27,7 @@ test("player can customize and keep their explorer profile", async ({ page }) =>
 
 test("world quests reflect learning and companion progress", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByText("0 / 4 项已完成")).toBeVisible();
+  await expect(page.getByText("0 / 5 项已完成")).toBeVisible();
   await page.goto("/fruit-shop");
   await page.getByRole("button", { name: "apple" }).click();
   await page.goto("/");
