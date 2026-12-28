@@ -58,7 +58,7 @@ export function ParentDashboard() {
   if (!unlocked) {
     return (
       <main className="parent-shell">
-        <Link className="parent-back" href="/">← 返回水果商店</Link>
+        <Link className="parent-back" href="/fruit-shop">← 返回水果商店</Link>
         <section className="parent-panel parent-gate">
           <p className="eyebrow">家长专属</p>
           <h1>家长中心</h1>
@@ -77,7 +77,7 @@ export function ParentDashboard() {
 
   return (
     <main className="parent-shell">
-      <Link className="parent-back" href="/">← 返回水果商店</Link>
+      <Link className="parent-back" href="/fruit-shop">← 返回水果商店</Link>
       <header className="parent-header">
         <p className="eyebrow">柯背单词 · 家庭视图</p>
         <h1>学习情况一览</h1>
