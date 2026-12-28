@@ -53,6 +53,7 @@ test("shopper can complete five different orders in one visit", async ({ page })
   const fruits = ["apple", "banana", "orange", "grapes", "pear"];
 
   for (const [index, fruit] of fruits.entries()) {
+    await expect(page.getByRole("group", { name: "Choose a fruit" }).getByRole("button")).toHaveCount(4);
     await page.getByRole("button", { name: fruit, exact: true }).click();
     await expect(page.getByText(/Wonderful!/i)).toBeVisible();
     if (index < fruits.length - 1) {
