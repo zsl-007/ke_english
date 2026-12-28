@@ -21,7 +21,7 @@ test("player can customize and keep their explorer profile", async ({ page }) =>
   await expect(page.getByRole("heading", { name: "小柯" })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("heading", { name: "小柯" })).toBeVisible();
-  await expect(page.getByText("🦜", { exact: true })).toBeVisible();
+  await expect(page.locator(".world-player-avatar")).toHaveText("🦜");
 });
 
 test("world quests reflect learning and companion progress", async ({ page }) => {
@@ -30,6 +30,8 @@ test("world quests reflect learning and companion progress", async ({ page }) =>
   await page.goto("/fruit-shop");
   await page.getByRole("button", { name: "apple" }).click();
   await page.goto("/");
-  await expect(page.getByText("1 / 3 项已完成")).toBeVisible();
+  await expect(page.getByText("0 / 3 项已完成")).toBeVisible();
+  await expect(page.getByText("1 / 3", { exact: true })).toBeVisible();
+  await expect(page.getByText("1 / 5", { exact: true })).toBeVisible();
   await expect(page.getByText("已认识 0 / 3 位伙伴")).toBeVisible();
 });
