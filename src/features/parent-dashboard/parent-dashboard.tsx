@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, useState, type FormEvent } from "react";
 import { COMPANIONS } from "@/content/companions";
 import { FRUITS } from "@/content/fruits";
-import { buildReviewQueue, projectVocabularyMastery } from "@/game/mastery";
+import { projectVocabularyMastery } from "@/game/mastery";
 import { EMPTY_PROGRESS, getProgressSnapshot, getServerProgressSnapshot, saveProgress, subscribeProgress } from "@/game/progress";
 import { useSyncExternalStore } from "react";
 
@@ -14,7 +14,6 @@ export function ParentDashboard() {
   const [unlocked, setUnlocked] = useState(false);
   const [notice, setNotice] = useState("");
   const mastery = useMemo(() => projectVocabularyMastery(progress.learningEvents), [progress.learningEvents]);
-  const reviewCount = useMemo(() => buildReviewQueue(mastery, new Date()).length, [mastery]);
   const correct = progress.learningEvents.filter((event) => event.correct).length;
   const accuracy = progress.learningEvents.length ? Math.round((correct / progress.learningEvents.length) * 100) : 0;
   const knownWords = mastery.filter((word) => word.score >= 80).length;
@@ -98,11 +97,11 @@ export function ParentDashboard() {
           <ul className="mastery-list">
             {mastery.map((item) => {
               const fruit = FRUITS.find((entry) => entry.id === item.vocabularyId);
-              return <li key={item.vocabularyId}><span>{fruit?.emoji ?? "📘"} {fruit?.name ?? item.vocabularyId}</span><span>{item.score}% · {item.evidenceCount} practice {item.evidenceCount === 1 ? "event" : "events"}</span></li>;
+              return <li key={item.vocabularyId}><span>{fruit?.emoji ?? "📘"} {fruit?.name ?? item.vocabularyId}</span><span>{item.score}% · {item.attempts} practice {item.attempts === 1 ? "event" : "events"}</span></li>;
             })}
           </ul>
         )}
-        <p className="parent-note">{reviewCount} word{reviewCount === 1 ? "" : "s"} currently due for review. Mastery is estimated from practice evidence, not a one-time quiz.</p>
+        <p className="parent-note">Words are scheduled for gentle review based on practice history. Mastery is estimated from repeated evidence, not a one-time quiz.</p>
       </section>
       <section className="parent-panel">
         <h2>Little companions</h2>
