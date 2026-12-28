@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("Dino Valley is playable, teaches a word, and awards persistent coins", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: /进入恐龙山谷/ }).click();
-  await expect(page.getByRole("heading", { name: /^恐龙山谷/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "恐龙山谷", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "显示题目" })).toHaveAttribute("aria-pressed", "false");
   await expect(page.locator("#dino-request-caption")).toBeHidden();
   await page.getByRole("button", { name: "显示题目" }).click();

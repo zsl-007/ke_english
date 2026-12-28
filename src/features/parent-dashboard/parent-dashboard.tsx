@@ -6,6 +6,7 @@ import { COMPANIONS } from "@/content/companions";
 import { FRUITS } from "@/content/fruits";
 import { DINO_SUPPLIES } from "@/content/dino";
 import { BLOCK_COLORS, BLOCK_SHAPES } from "@/content/blocks";
+import { PARROT_MESSAGES } from "@/content/parrot";
 
 const PROFILE_KEY = "ke-english.player-profile.v1";
 import { projectVocabularyMastery } from "@/game/mastery";
@@ -103,8 +104,9 @@ export function ParentDashboard() {
         {mastery.length === 0 ? <p>还没有练习记录。完成几笔水果订单，就能开启单词学习之旅。</p> : (
           <ul className="mastery-list">
             {mastery.map((item) => {
-              const word = FRUITS.find((entry) => entry.id === item.vocabularyId) ?? DINO_SUPPLIES.find((entry) => entry.id === item.vocabularyId) ?? BLOCK_COLORS.find((entry) => entry.id === item.vocabularyId) ?? BLOCK_SHAPES.find((entry) => entry.id === item.vocabularyId);
-              return <li key={item.vocabularyId}><span>{word && "emoji" in word ? word.emoji : word ? "🧱" : "📘"} {word?.name ?? item.vocabularyId}</span><span>{item.score}% · {item.attempts} 次练习</span></li>;
+              const word = FRUITS.find((entry) => entry.id === item.vocabularyId) ?? DINO_SUPPLIES.find((entry) => entry.id === item.vocabularyId) ?? BLOCK_COLORS.find((entry) => entry.id === item.vocabularyId) ?? BLOCK_SHAPES.find((entry) => entry.id === item.vocabularyId) ?? PARROT_MESSAGES.find((entry) => entry.vocabularyId === item.vocabularyId);
+              const wordName = word && "phrase" in word ? word.phrase : word?.name;
+              return <li key={item.vocabularyId}><span>{word && "emoji" in word ? word.emoji : word ? "💌" : "📘"} {wordName ?? item.vocabularyId}</span><span>{item.score}% · {item.attempts} 次练习</span></li>;
             })}
           </ul>
         )}
