@@ -14,6 +14,7 @@ const DEFAULT_PROFILE: PlayerProfile = { name: "小小探险家", avatar: "🧑�
 
 let cachedProfileRaw: string | null | undefined;
 let cachedPlayerProfile: PlayerProfile = DEFAULT_PROFILE;
+let profileStorageWriteFailed = false;
 
 function parsePlayerProfile(raw: string | null): PlayerProfile {
   if (!raw) return DEFAULT_PROFILE;
@@ -29,6 +30,7 @@ function parsePlayerProfile(raw: string | null): PlayerProfile {
 }
 
 function getPlayerProfileSnapshot(): PlayerProfile {
+  if (profileStorageWriteFailed) return cachedPlayerProfile;
   try {
     const raw = window.localStorage.getItem(PROFILE_KEY);
     if (raw !== cachedProfileRaw) {
@@ -57,16 +59,20 @@ function subscribePlayerProfile(callback: () => void): () => void {
   };
 }
 
-function savePlayerProfile(profile: PlayerProfile): void {
+function savePlayerProfile(profile: PlayerProfile): boolean {
   const raw = JSON.stringify(profile);
+  let persisted = true;
   try {
     window.localStorage.setItem(PROFILE_KEY, raw);
+    profileStorageWriteFailed = false;
   } catch {
-    // Keep the current session usable if browser storage is unavailable.
+    persisted = false;
+    profileStorageWriteFailed = true;
   }
   cachedProfileRaw = raw;
   cachedPlayerProfile = profile;
   window.dispatchEvent(new Event("ke-english-player-profile"));
+  return persisted;
 }
 
 export function WorldHub() {
@@ -91,14 +97,9 @@ export function WorldHub() {
       name: draftName.trim().slice(0, 14) || DEFAULT_PROFILE.name,
       avatar: AVATARS.includes(draftAvatar) ? draftAvatar : DEFAULT_PROFILE.avatar,
     };
-    savePlayerProfile(next);
+    const persisted = savePlayerProfile(next);
     setDraftName(next.name);
-    try {
-      window.localStorage.setItem(PROFILE_KEY, JSON.stringify(next));
-      setProfileNotice("角色资料已保存！");
-    } catch {
-      setProfileNotice("当前浏览器无法保存资料，本次游玩仍可继续。");
-    }
+    setProfileNotice(persisted ? "角色资料已保存！" : "当前浏览器无法保存资料，本次游玩仍可继续。");
     setEditingProfile(false);
   }
 
