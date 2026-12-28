@@ -16,12 +16,12 @@ test("player can customize and keep their explorer profile", async ({ page }) =>
   await page.goto("/");
   await page.getByRole("button", { name: "装扮角色" }).click();
   await page.getByLabel("给角色起个名字").fill("小柯");
-  await page.getByRole("button", { name: "🦜" }).click();
+  await page.locator(".world-avatar-picker button").nth(1).click();
   await page.getByRole("button", { name: "保存角色" }).click();
   await expect(page.getByRole("heading", { name: "小柯" })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("heading", { name: "小柯" })).toBeVisible();
-  await expect(page.locator(".world-player-avatar")).toHaveText("🦜");
+  await expect(page.locator(".world-player-avatar")).toHaveText("🧑🏽‍🌾");
 });
 
 test("world quests reflect learning and companion progress", async ({ page }) => {
