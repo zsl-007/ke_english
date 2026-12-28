@@ -17,10 +17,10 @@ export function FruitShop() {
   const mastery = useMemo(() => projectVocabularyMastery(progress.learningEvents), [progress.learningEvents]);
   const practicedWords = mastery.length;
   const growingWords = mastery.filter((item) => item.score < 60).length;
-  const [message, setMessage] = useState("Listen to your customer, then choose the fruit!");
+  const [message, setMessage] = useState("听听顾客的需求，选出正确的水果吧！");
   const sessionId = useRef<string | null>(null);
   const orderRunIndex = useRef(0);
-  const [showCaption, setShowCaption] = useState(true);
+  const [showCaption, setShowCaption] = useState(false);
   const [order, setOrder] = useState<Order>(() => ({
     id: CUSTOMER_ORDERS[0].id,
     targetFruitId: CUSTOMER_ORDERS[0].fruitId,
@@ -42,7 +42,7 @@ export function FruitShop() {
 
   function speakOrder() {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-      setMessage("Audio is not available here. You can use the order sentence below.");
+      setMessage("当前设备暂不支持语音播放，可以查看下面的英文点单。");
       return;
     }
     window.speechSynthesis.cancel();
@@ -71,8 +71,8 @@ export function FruitShop() {
       }, REWARD));
       setMessage(
         result.order.hintLevel === 1
-          ? "Nice try! Let's listen once more. You can do it!"
-          : `Let's look for ${target.name}. Here's a little hint: ${target.emoji}`,
+          ? "再试一次吧！我们可以再听一遍。"
+          : `找找 ${target.name}，给你一个小提示：${target.emoji}`,
       );
       return;
     }
@@ -87,7 +87,7 @@ export function FruitShop() {
       hintLevel: order.hintLevel,
       createdAt: new Date().toISOString(),
     }, result.reward));
-    setMessage(`Wonderful! ${target.name} delivered. You earned ${result.reward} coins!`);
+    setMessage(`太棒了！${target.name} 送达成功，获得 ${result.reward} 枚金币！`);
   }
 
   function nextOrder() {
@@ -106,57 +106,57 @@ export function FruitShop() {
       attempts: 0,
       hintLevel: 0,
     });
-    setMessage("A new customer is here. What would they like?");
+    setMessage("新顾客来啦！听听这次想要什么水果。");
   }
 
   return (
     <main className="game-shell">
       <header className="topbar">
-        <Link className="brand" href="/" aria-label="Ke English home">
+        <Link className="brand" href="/" aria-label="柯背单词首页">
           <span className="brand-mark">K</span>
           <span>Ke English</span>
         </Link>
         <div className="topbar-right">
-          <span className="level-pill">🌱 Little Shopkeeper</span>
-          <span className="coin-pill" aria-label={`${coins} coins`}>🪙 {coins}</span>
-          <span className="level-pill" aria-label={`${progress.completedOrders} completed orders`}>📚 {progress.completedOrders}</span>
+          <span className="level-pill">🌱 小小店长</span>
+          <span className="coin-pill" aria-label={`${coins} 枚金币`}>🪙 {coins}</span>
+          <span className="level-pill" aria-label={`已完成 ${progress.completedOrders} 单`}>📚 {progress.completedOrders}</span>
         </div>
       </header>
 
       <section className="welcome-row">
         <div>
-          <p className="eyebrow">YOUR LITTLE ADVENTURE</p>
-          <h1>Sunny Fruit Shop <span>☀️</span></h1>
-          <p className="subtitle">A little English, a lot of happy moments.</p>
+          <p className="eyebrow">开启水果店冒险</p>
+          <h1>阳光水果店 <span>☀️</span></h1>
+          <p className="subtitle">在游戏中轻松学英语，收获快乐每一天。</p>
         </div>
         <div className="parrot" aria-hidden="true">🦜</div>
       </section>
 
-      <section className="learning-strip" aria-label="Learning progress" aria-live="polite">
-        <span>📖 Words explored: <strong>{practicedWords}</strong></span>
-        <span>🌱 Growing: <strong>{growingWords}</strong></span>
+      <section className="learning-strip" aria-label="学习进度" aria-live="polite">
+        <span>📖 已练习单词： <strong>{practicedWords}</strong></span>
+        <span>🌱 成长中的单词 <strong>{growingWords}</strong></span>
       </section>
 
-      <section className="shop-scene" aria-label="Fruit shop game">
-        <div className="shop-awning"><span>FRESH & HAPPY</span><strong>FRUIT SHOP</strong><span>OPEN</span></div>
+      <section className="shop-scene" aria-label="水果商店游戏">
+        <div className="shop-awning"><span>新鲜又快乐</span><strong>水果商店</strong><span>OPEN</span></div>
         <div className="scene-content">
           <div className="customer-area">
             <div className="customer-avatar" aria-hidden="true">🧑🏻‍🌾</div>
             <div className="speech-card">
-              <div className="speech-heading"><span>YOUR CUSTOMER</span><span className="sparkle">✦</span></div>
+              <div className="speech-heading"><span>顾客点单</span><span className="sparkle">✦</span></div>
               <p id="customer-order-caption" className="order-sentence" hidden={!showCaption}>“{current.sentence}”</p>
               <div className="speech-actions">
-                <button className="listen-button" onClick={speakOrder}>🔊 Listen to order</button>
+                <button className="listen-button" onClick={speakOrder}>🔊 听英文点单</button>
                 <button className="caption-button" aria-pressed={showCaption} aria-controls="customer-order-caption" onClick={() => setShowCaption((value) => !value)}>
-                  {showCaption ? "Hide words" : "Show words"}
+                  {showCaption ? "隐藏题目" : "显示题目"}
                 </button>
               </div>
             </div>
           </div>
 
           <div className="shelf-area">
-            <div className="shelf-label">PICK THE RIGHT FRUIT</div>
-            <div className="fruit-grid" role="group" aria-label="Choose a fruit">
+            <div className="shelf-label">选出顾客想要的水果</div>
+            <div className="fruit-grid" role="group" aria-label="选择正确的水果">
               {choices.map((fruit) => (
                 <button
                   className="fruit-card"
@@ -169,17 +169,18 @@ export function FruitShop() {
                   <span className="fruit-name">{fruit.name}</span>
                 </button>
               ))}
+              {order.status === "completed" && <button className="next-button next-customer-card" onClick={nextOrder}>下一位顾客 →</button>}
             </div>
             <div className="wood-shelf" />
           </div>
         </div>
-        <div className="scene-footer"><span>🌼 Fresh from the garden</span><span>🐾 Your shop, your adventure</span></div>
+        <div className="scene-footer"><span>🌼 新鲜水果来自花园</span><span>🐾 你的商店，你的冒险</span></div>
       </section>
 
-      <section className="companion-corner" aria-label="Companion garden">
+      <section className="companion-corner" aria-label="伙伴花园">
         <div className="companion-heading">
-          <div><p className="eyebrow">FRIENDS FOR YOUR ADVENTURE</p><h2>Companion Garden</h2></div>
-          <span>Choose a little helper with your coins</span>
+          <div><p className="eyebrow">冒险小伙伴</p><h2>我的伙伴</h2></div>
+          <span>用金币领养喜欢的小伙伴</span>
         </div>
         <div className="companion-grid">
           {COMPANIONS.map((companion) => {
@@ -195,10 +196,10 @@ export function FruitShop() {
                     const result = purchasePet(getProgressSnapshot(), companion.id, companion.price);
                     if (result.status === "purchased") {
                       saveProgress(result.progress);
-                      setMessage(`${companion.name} is now your friend. Welcome to the garden!`);
+                      setMessage(`${companion.name} 已经成为你的伙伴啦！欢迎来到伙伴花园！`);
                     }
                   }}
-                >{owned ? "✓ Your friend" : coins < companion.price ? `Need ${companion.price} coins` : `Adopt · ${companion.price} coins`}</button>
+                >{owned ? "✓ 已领养" : coins < companion.price ? `还差 ${companion.price} 枚金币` : `领养 · ${companion.price} 枚金币`}</button>
               </article>
             );
           })}
@@ -208,13 +209,13 @@ export function FruitShop() {
       <section className="feedback-row" role="status" aria-live="polite" aria-atomic="true">
         <div className="feedback-icon">{order.status === "completed" ? "🎉" : "💛"}</div>
         <p>{message}</p>
-        {order.status === "completed" && <button className="next-button" onClick={nextOrder}>Next customer →</button>}
+        {order.status === "completed" && <button className="next-button" onClick={nextOrder}>下一位顾客 →</button>}
       </section>
 
       <footer className="game-footer">
-        <span>Made for curious little minds</span>
-        <span>No rush. Mistakes are part of learning. 💚</span>
-        <Link href="/parents">Parent area</Link>
+        <span>为好奇的小小探索家而做</span>
+        <span>慢慢来，错误也是学习的一部分。💚</span>
+        <Link href="/parents">家长中心</Link>
       </footer>
     </main>
   );
