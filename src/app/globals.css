@@ -17,6 +17,9 @@ body {
   font-family: Nunito, ui-rounded, "Avenir Next", system-ui, sans-serif;
 }
 button { font: inherit; }
+button:focus-visible { outline: 3px solid #b66b16; outline-offset: 3px; }
+button:disabled:focus-visible { outline-color: #718078; }
+.order-sentence[hidden] { display: none; }
 .game-shell { max-width: 1180px; margin: 0 auto; padding: 22px 28px 30px; }
 .topbar, .topbar-right, .brand, .welcome-row, .speech-heading, .speech-actions, .scene-footer, .feedback-row, .game-footer {
   display: flex; align-items: center; justify-content: space-between;
