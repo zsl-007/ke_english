@@ -117,6 +117,7 @@ export function FruitShop() {
           <span className="brand-mark">K</span>
           <span>柯背单词</span>
         </Link>
+        <Link className="map-return-link" href="/" aria-label="顶部返回冒险地图">← 冒险地图</Link>
         <div className="topbar-right">
           <span className="level-pill">🌱 小小店长</span>
           <span className="coin-pill" aria-label={`${coins} 枚金币`}>🪙 {coins}</span>

@@ -67,3 +67,13 @@ test("shopper can complete five different orders in one visit", async ({ page })
   await expect(page.locator('[aria-label="已完成 5 单"]')).toHaveAttribute("aria-label", "已完成 5 单");
   await expect(page.getByText(/已练习单词：\s*5/)).toBeVisible();
 });
+
+
+test("all playable locations expose a visible return-to-map link at the top", async ({ page }) => {
+  for (const route of ["/fruit-shop", "/dino-valley", "/block-workshop", "/parrot-post"]) {
+    await page.goto(route);
+    const mapLink = page.getByRole("link", { name: "顶部返回冒险地图" });
+    await expect(mapLink).toBeVisible();
+    await expect(mapLink).toHaveAttribute("href", "/");
+  }
+});

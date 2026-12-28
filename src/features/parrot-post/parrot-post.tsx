@@ -78,6 +78,7 @@ export function ParrotPost() {
     <main className="game-shell dino-shell">
       <header className="topbar">
         <Link className="brand" href="/" aria-label="返回奇趣英语岛"><span className="brand-mark">柯</span><span>奇趣英语岛</span></Link>
+        <Link className="map-return-link" href="/" aria-label="顶部返回冒险地图">← 冒险地图</Link>
         <div className="topbar-right"><span className="coin-pill" aria-label={`${progress.coins} 枚金币`}>🪙 {progress.coins}</span><span className="level-pill">🦜 鹦鹉邮局</span></div>
       </header>
       <section className="welcome-row">
