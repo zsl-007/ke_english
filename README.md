@@ -1,11 +1,11 @@
 # Ke English
 
-A gentle, game-based English learning world for children. The first playable experience is a fruit shop where children listen to customer requests and serve the right fruit.
+A gentle, game-based English learning world for children. The home screen is the 奇趣英语岛 world hub; the first playable location is 水果镇, where children listen to customer requests and serve the right fruit.
 
 ## Current status
 
 - Product and engineering baseline: see [docs/](./docs/).
-- Phase 0 foundation and first Fruit Shop interaction prototype are in progress. The current scene uses temporary emoji art to validate the learning loop; original 3D assets and a richer scene are a later, deliberate milestone.
+- World hub foundation is in progress. The fruit shop remains playable at `/fruit-shop`; the root route is now the world home. The current scene uses temporary emoji art to validate the learning loop; original 3D assets and a richer scene are a later, deliberate milestone.
 - Local-first; no account, ads, analytics trackers, or AI API required.
 
 ## Requirements
@@ -21,6 +21,12 @@ npm run dev
 ```
 
 Open http://localhost:3000.
+
+## Routes
+
+- `/` — 奇趣英语岛世界首页：角色、地图、任务和伙伴收藏。
+- `/fruit-shop` — 水果镇：第一个可玩的英语经营地点。
+- `/parents` — 家长中心。
 
 ## Quality checks
 
