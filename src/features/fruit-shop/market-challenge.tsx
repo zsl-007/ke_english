@@ -130,7 +130,7 @@ export function MarketChallenge() {
         <div className="market-cashier-panel">
           <div><strong>🪙 收银台</strong><span>顾客付了 {challenge.cashTendered} 金币，请选择应该找回的金额。</span></div>
           <div className="market-change-choices" role="group" aria-label="选择找零金额">
-            {changeChoices.map((amount) => <button key={amount} type="button" className={selectedChange === amount ? "market-change-choice selected" : "market-change-choice"} aria-pressed={selectedChange === amount} disabled={completed} onClick={() => setSelectedChange(amount)}>{amount} 金币</button>)}
+            {changeChoices.map((amount) => <button key={amount} type="button" className={selectedChange === amount ? "market-change-choice selected" : "market-change-choice"} aria-pressed={selectedChange === amount} disabled={completed} onClick={() => setSelectedChange(amount)}>找零 {amount} 金币</button>)}
           </div>
         </div>
         <div className="market-challenge-feedback" role="status" aria-live="polite" aria-atomic="true"><span>{completed ? "🏆" : "🧭"}</span><p>{feedback}</p></div>
