@@ -46,6 +46,32 @@ describe("player progress ledger", () => {
     expect(restored.completedOrders).toBe(1);
   });
 
+  it("ignores duplicate rewards for the same order even when transaction IDs differ", () => {
+    const base = recordAttempt(EMPTY_PROGRESS, { ...event, id: "first", orderId: "session:order-1", correct: true }, 3);
+    const duplicated = {
+      ...base,
+      walletTransactions: [
+        ...base.walletTransactions,
+        { id: "forged-second-id", amount: 30, type: "order_reward" as const, referenceId: "session:order-1", createdAt: event.createdAt },
+      ],
+    };
+    const restored = parseProgress(JSON.stringify(duplicated));
+    expect(restored.coins).toBe(3);
+    expect(restored.completedOrders).toBe(1);
+    expect(restored.walletTransactions).toHaveLength(1);
+  });
+
+  it("rejects a ledger whose summed balance exceeds safe integer precision", () => {
+    const invalid = {
+      ...EMPTY_PROGRESS,
+      walletTransactions: [
+        { id: "reward-a", amount: Number.MAX_SAFE_INTEGER, type: "order_reward", referenceId: "a", createdAt: event.createdAt },
+        { id: "reward-b", amount: 1, type: "order_reward", referenceId: "b", createdAt: event.createdAt },
+      ],
+    };
+    expect(parseProgress(JSON.stringify(invalid))).toEqual(EMPTY_PROGRESS);
+  });
+
   it("does not create a transaction for an invalid reward amount", () => {
     const earned = recordAttempt(EMPTY_PROGRESS, { ...event, id: "invalid-reward", correct: true }, -10);
     expect(earned.coins).toBe(0);
@@ -60,6 +86,16 @@ describe("player progress ledger", () => {
     expect(purchase.progress.ownedPetIds).toEqual(["parrot"]);
     expect(purchasePet(purchase.progress, "parrot", 6).status).toBe("already_owned");
     expect(parseProgress(JSON.stringify(purchase.progress)).ownedPetIds).toEqual(["parrot"]);
+  });
+
+  it("does not duplicate a pet purchase if the in-memory ownership cache is stale", () => {
+    const earned = recordAttempt(EMPTY_PROGRESS, { ...event, id: "reward-stale", correct: true }, 6);
+    const purchased = purchasePet(earned, "parrot", 3);
+    const staleOwnership = { ...purchased.progress, ownedPetIds: [] };
+    const repeated = purchasePet(staleOwnership, "parrot", 3);
+    expect(repeated.status).toBe("already_owned");
+    expect(repeated.progress.coins).toBe(3);
+    expect(repeated.progress.walletTransactions).toHaveLength(2);
   });
 
   it("does not allow purchases with insufficient funds or invalid prices", () => {
