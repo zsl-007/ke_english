@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { BLOCK_BUILDS, BLOCK_COLORS, BLOCK_SHAPES } from "@/content/blocks";
+import { BLOCK_BUILDS, BLOCK_COLORS, BLOCK_SHAPES } from "../content/blocks";
 import { buildChoices, buildHint, isCorrectBuild } from "./block";
+
 describe("Block Workshop", () => {
   it("requires both requested color and shape", () => {
     const target = BLOCK_BUILDS[0];
