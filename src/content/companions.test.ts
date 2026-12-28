@@ -5,6 +5,6 @@ describe("companion catalogue", () => {
   it("has unique ids and sensible fixed coin prices", () => {
     expect(new Set(COMPANIONS.map((item) => item.id)).size).toBe(COMPANIONS.length);
     expect(COMPANIONS.every((item) => Number.isSafeInteger(item.price) && item.price > 0)).toBe(true);
-    expect(COMPANIONS.map((item) => item.species)).toEqual(["Parrot", "Little dinosaur", "Rabbit"]);
+    expect(COMPANIONS.map((item) => item.species)).toEqual(["鹦鹉", "小恐龙", "兔子"]);
   });
 });
