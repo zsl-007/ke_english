@@ -1,0 +1,35 @@
+import { expect, test } from "@playwright/test";
+
+test("world home introduces the island and links to the playable fruit town", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: /欢迎来到奇趣英语岛/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "冒险地图" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "水果镇" })).toBeVisible();
+  await expect(page.getByText("现在开放")).toBeVisible();
+  await expect(page.getByText("恐龙山谷")).toBeVisible();
+  await expect(page.getByText("建设中").first()).toBeVisible();
+  await page.getByRole("link", { name: /进入水果镇/ }).click();
+  await expect(page.getByRole("heading", { name: /阳光水果店/ })).toBeVisible();
+});
+
+test("player can customize and keep their explorer profile", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "装扮角色" }).click();
+  await page.getByLabel("给角色起个名字").fill("小柯");
+  await page.getByRole("button", { name: "🦜" }).click();
+  await page.getByRole("button", { name: "保存角色" }).click();
+  await expect(page.getByRole("heading", { name: "小柯" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "小柯" })).toBeVisible();
+  await expect(page.getByText("🦜", { exact: true })).toBeVisible();
+});
+
+test("world quests reflect learning and companion progress", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByText("0 / 3 项已完成")).toBeVisible();
+  await page.goto("/fruit-shop");
+  await page.getByRole("button", { name: "apple" }).click();
+  await page.goto("/");
+  await expect(page.getByText("1 / 3 项已完成")).toBeVisible();
+  await expect(page.getByText("已认识 0 / 3 位伙伴")).toBeVisible();
+});
