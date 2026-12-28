@@ -1,5 +1,5 @@
-import { FruitShop } from "@/features/fruit-shop/fruit-shop";
+import { WorldHub } from "@/features/world/world-hub";
 
 export default function Home() {
-  return <FruitShop />;
+  return <WorldHub />;
 }
