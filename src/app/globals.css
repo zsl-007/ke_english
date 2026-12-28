@@ -252,3 +252,38 @@ h1 span { font-size: .75em; }
 @media (max-width: 620px) {
   .dino-scene { padding: 11px; }.dino-landscape { min-height: 75px; }.dino-request { align-items: flex-start; gap: 9px; margin: 14px auto; }.dino-friend { width: 57px; height: 57px; border-radius: 18px; font-size: 38px; }.dino-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }.dino-choice { min-height: 100px; }.dino-choice span { font-size: 36px; }.dino-feedback { align-items: flex-start; flex-wrap: wrap; }.dino-feedback p { min-width: calc(100% - 45px); }.dino-feedback .next-button { margin-left: 38px; }
 }
+
+
+/* Multi-step fruit procurement: listen, plan quantities, and fill the basket. */
+.market-challenge { margin-top: 24px; padding: 22px; border: 1px solid #e5e9d8; border-radius: 24px; background: linear-gradient(145deg, #fffdf3, #f1f7e9); }
+.market-challenge-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 15px; }
+.market-challenge-heading h2 { margin: 0; font-size: clamp(20px, 3vw, 26px); color: #3d5945; }
+.market-challenge-heading h2 span { font-size: .9em; }
+.market-challenge-heading > div:first-child > p:last-child { max-width: 650px; margin: 7px 0 0; color: #718078; font-size: 13px; line-height: 1.65; }
+.market-challenge-progress { display: flex; flex-direction: column; align-items: center; min-width: 66px; padding: 9px; border-radius: 14px; color: #426b55; background: #e4f0dc; }
+.market-challenge-progress strong { font-size: 20px; }.market-challenge-progress span { font-size: 10px; font-weight: 800; }
+.market-mission-card { padding: 18px; border: 1px solid #e8e7d7; border-radius: 18px; background: #fffefa; }
+.market-mission-top { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; color: #678052; font-size: 11px; font-weight: 900; }
+.market-scene-copy { margin: 12px 0; color: #526457; font-size: 14px; font-weight: 700; line-height: 1.7; }
+.market-order-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.market-order-caption { margin: 12px 0 0; padding: 12px; border-radius: 12px; color: #435d4b; background: #f0f5e9; font-size: 14px; line-height: 1.6; }
+.market-stock-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+.market-stock-card { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; padding: 12px 8px; border: 1px solid #e8eddf; border-radius: 15px; background: #fbfcf8; }
+.market-stock-emoji { font-size: 36px; }.market-stock-card strong { color: #42564a; font-size: 13px; }.market-stock-color { color: #89958b; font-size: 10px; text-transform: capitalize; }
+.market-quantity-control { display: flex; align-items: center; gap: 10px; margin-top: 5px; }
+.market-quantity-control button { width: 30px; height: 30px; border: 0; border-radius: 9px; color: white; background: #568b65; cursor: pointer; font-size: 18px; font-weight: 900; }
+.market-quantity-control button:disabled { color: #a4afa4; background: #e9eee6; cursor: default; }
+.market-quantity-control output { min-width: 18px; color: #3d5945; font-size: 17px; font-weight: 900; text-align: center; }
+.market-basket-summary { display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; padding: 11px 13px; border-radius: 12px; color: #526b55; background: #f2f5e9; font-size: 12px; }
+.market-challenge-feedback { display: flex; align-items: center; gap: 10px; min-height: 58px; margin-top: 13px; padding: 10px 12px; border: 1px solid #e7eadb; border-radius: 12px; background: #fffefa; }
+.market-challenge-feedback > span { font-size: 23px; }.market-challenge-feedback p { margin: 0; color: #526457; font-size: 12px; font-weight: 700; line-height: 1.6; }
+.market-challenge-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
+.market-check-button { min-height: 42px; padding: 9px 17px; border: 0; border-radius: 11px; color: white; background: #4f8d68; box-shadow: 0 3px 0 #35694d; cursor: pointer; font: inherit; font-size: 12px; font-weight: 900; }
+.market-challenge-note { margin: 10px 3px 0; color: #89958b; font-size: 11px; line-height: 1.6; }
+@media (max-width: 620px) {
+  .market-challenge { padding: 14px 11px; border-radius: 19px; }
+  .market-challenge-heading { gap: 8px; }.market-challenge-heading > div:first-child > p:last-child { font-size: 11px; }
+  .market-mission-card { padding: 12px 9px; }.market-stock-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .market-stock-card { padding: 10px 6px; }.market-stock-emoji { font-size: 32px; }
+  .market-quantity-control { gap: 8px; }.market-quantity-control button { width: 34px; height: 34px; }
+}

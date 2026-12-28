@@ -7,6 +7,7 @@ import { COMPANIONS } from "@/content/companions";
 import { resolveSelection, type Order } from "@/game/order";
 import { getProgressSnapshot, getServerProgressSnapshot, purchasePet, recordAttempt, saveProgress, subscribeProgress } from "@/game/progress";
 import { buildReviewQueue, projectVocabularyMastery } from "@/game/mastery";
+import { MarketChallenge } from "@/features/fruit-shop/market-challenge";
 
 const REWARD = 3;
 
@@ -176,6 +177,8 @@ export function FruitShop() {
         </div>
         <div className="scene-footer"><span>🌼 新鲜水果来自花园</span><span>🐾 你的商店，你的冒险</span></div>
       </section>
+
+      <MarketChallenge />
 
       <section className="companion-corner" aria-label="伙伴花园">
         <div className="companion-heading">

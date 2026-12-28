@@ -1,15 +1,14 @@
 "use client";
 
-import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useMemo, useRef, useState } from "react";
 import { FRUITS } from "@/content/fruits";
 import { MARKET_CHALLENGES } from "@/content/market-challenges";
 import { adjustMarketQuantity, isMarketCartCorrect, marketItemIsCorrect, type MarketCart } from "@/game/market-challenge";
-import { getProgressSnapshot, getServerProgressSnapshot, recordAttempt, saveProgress, subscribeProgress } from "@/game/progress";
+import { getProgressSnapshot, recordAttempt, saveProgress } from "@/game/progress";
 
 const REWARD = 5;
 
 export function MarketChallenge() {
-  const progress = useSyncExternalStore(subscribeProgress, getProgressSnapshot, getServerProgressSnapshot);
   const [challengeIndex, setChallengeIndex] = useState(0);
   const [cart, setCart] = useState<MarketCart>({});
   const [attempts, setAttempts] = useState(0);

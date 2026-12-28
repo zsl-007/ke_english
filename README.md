@@ -25,7 +25,7 @@ Open http://localhost:3000.
 ## Routes
 
 - / — 奇趣英语岛世界首页：角色、地图、跨地点任务和伙伴收藏。
-- /fruit-shop — 水果镇：听顾客点单、选择水果并经营商店。
+- /fruit-shop — 水果镇：快速接单与多商品采购挑战，练习句子理解、数字和数量规划。
 - /dino-valley — 恐龙山谷：听英语请求，帮助恐龙寻找物品。
 - /block-workshop — 方块工坊：听懂颜色和形状指令，选择积木搭建作品。
 - /parrot-post — 鹦鹉邮局：听懂日常情境，选择合适的英语问候与回信。
@@ -50,6 +50,7 @@ Open http://localhost:3000.
 ## Documentation
 
 - [World design blueprint](./docs/WORLD_DESIGN.md)
+- [Age 9 gameplay revamp](./docs/AGE_9_GAMEPLAY_REVAMP.md)
 - [Product design](./docs/PRODUCT_DESIGN.md)
 - [Game design](./docs/GAME_DESIGN.md)
 - [Database design](./docs/DATABASE_DESIGN.md)
