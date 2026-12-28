@@ -8,7 +8,7 @@ export type Companion = {
 };
 
 export const COMPANIONS: Companion[] = [
-  { id: "parrot", name: "Pip", species: "Parrot", emoji: "🦜", price: 6, description: "A cheerful helper who loves new words." },
-  { id: "dinosaur", name: "Rex", species: "Little dinosaur", emoji: "🦕", price: 9, description: "A gentle explorer with a big smile." },
-  { id: "rabbit", name: "Clover", species: "Rabbit", emoji: "🐰", price: 3, description: "A calm friend for quiet practice." },
+  { id: "parrot", name: "Pip", species: "鹦鹉", emoji: "🦜", price: 6, description: "喜欢学习新单词的快乐小帮手。" },
+  { id: "dinosaur", name: "Rex", species: "小恐龙", emoji: "🦕", price: 9, description: "温柔又爱探索的小恐龙。" },
+  { id: "rabbit", name: "Clover", species: "兔子", emoji: "🐰", price: 3, description: "陪你安静练习的贴心伙伴。" },
 ];
