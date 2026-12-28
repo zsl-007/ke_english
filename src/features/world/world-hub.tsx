@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { COMPANIONS } from "@/content/companions";
 import { projectVocabularyMastery } from "@/game/mastery";
 import { getProgressSnapshot, getServerProgressSnapshot, purchasePet, saveProgress, subscribeProgress } from "@/game/progress";
@@ -12,33 +12,72 @@ const AVATARS = ["🧑🏻‍🚀", "🧑🏽‍🌾", "👩🏻‍🚀", "🧒�
 type PlayerProfile = { name: string; avatar: string };
 const DEFAULT_PROFILE: PlayerProfile = { name: "小小探险家", avatar: "🧑🏻‍🚀" };
 
+let cachedProfileRaw: string | null | undefined;
+let cachedPlayerProfile: PlayerProfile = DEFAULT_PROFILE;
+
+function parsePlayerProfile(raw: string | null): PlayerProfile {
+  if (!raw) return DEFAULT_PROFILE;
+  try {
+    const parsed = JSON.parse(raw) as Partial<PlayerProfile>;
+    return {
+      name: typeof parsed.name === "string" && parsed.name.trim() ? parsed.name.slice(0, 14) : DEFAULT_PROFILE.name,
+      avatar: AVATARS.includes(parsed.avatar ?? "") ? parsed.avatar! : DEFAULT_PROFILE.avatar,
+    };
+  } catch {
+    return DEFAULT_PROFILE;
+  }
+}
+
+function getPlayerProfileSnapshot(): PlayerProfile {
+  try {
+    const raw = window.localStorage.getItem(PROFILE_KEY);
+    if (raw !== cachedProfileRaw) {
+      cachedProfileRaw = raw;
+      cachedPlayerProfile = parsePlayerProfile(raw);
+    }
+  } catch {
+    // Keep the last in-memory profile if browser storage is unavailable.
+  }
+  return cachedPlayerProfile;
+}
+
+function getServerPlayerProfileSnapshot(): PlayerProfile {
+  return DEFAULT_PROFILE;
+}
+
+function subscribePlayerProfile(callback: () => void): () => void {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === PROFILE_KEY || event.key === null) callback();
+  };
+  window.addEventListener("storage", onStorage);
+  window.addEventListener("ke-english-player-profile", callback);
+  return () => {
+    window.removeEventListener("storage", onStorage);
+    window.removeEventListener("ke-english-player-profile", callback);
+  };
+}
+
+function savePlayerProfile(profile: PlayerProfile): void {
+  const raw = JSON.stringify(profile);
+  try {
+    window.localStorage.setItem(PROFILE_KEY, raw);
+  } catch {
+    // Keep the current session usable if browser storage is unavailable.
+  }
+  cachedProfileRaw = raw;
+  cachedPlayerProfile = profile;
+  window.dispatchEvent(new Event("ke-english-player-profile"));
+}
+
 export function WorldHub() {
   const progress = useSyncExternalStore(subscribeProgress, getProgressSnapshot, getServerProgressSnapshot);
   const mastery = useMemo(() => projectVocabularyMastery(progress.learningEvents), [progress.learningEvents]);
-  const [profile, setProfile] = useState<PlayerProfile>(DEFAULT_PROFILE);
+  const profile = useSyncExternalStore(subscribePlayerProfile, getPlayerProfileSnapshot, getServerPlayerProfileSnapshot);
   const [draftName, setDraftName] = useState(DEFAULT_PROFILE.name);
   const [draftAvatar, setDraftAvatar] = useState(DEFAULT_PROFILE.avatar);
   const [profileNotice, setProfileNotice] = useState("");
   const [editingProfile, setEditingProfile] = useState(false);
   const [notice, setNotice] = useState("");
-
-  useEffect(() => {
-    try {
-      const stored = window.localStorage.getItem(PROFILE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored) as Partial<PlayerProfile>;
-        const next = {
-          name: typeof parsed.name === "string" && parsed.name.trim() ? parsed.name.slice(0, 14) : DEFAULT_PROFILE.name,
-          avatar: AVATARS.includes(parsed.avatar ?? "") ? parsed.avatar! : DEFAULT_PROFILE.avatar,
-        };
-        setProfile(next);
-        setDraftName(next.name);
-        setDraftAvatar(next.avatar);
-      }
-    } catch {
-      // The world remains playable with the default explorer profile.
-    }
-  }, []);
 
   const quests = [
     { id: "orders", icon: "🧺", title: "水果店小帮手", detail: "完成 3 笔顾客订单", current: Math.min(progress.completedOrders, 3), total: 3 },
@@ -52,7 +91,7 @@ export function WorldHub() {
       name: draftName.trim().slice(0, 14) || DEFAULT_PROFILE.name,
       avatar: AVATARS.includes(draftAvatar) ? draftAvatar : DEFAULT_PROFILE.avatar,
     };
-    setProfile(next);
+    savePlayerProfile(next);
     setDraftName(next.name);
     try {
       window.localStorage.setItem(PROFILE_KEY, JSON.stringify(next));
@@ -103,7 +142,7 @@ export function WorldHub() {
           <p>这是你的专属小小世界，慢慢探索，不用着急。</p>
           {profileNotice && <span className="world-inline-notice" role="status">{profileNotice}</span>}
         </div>
-        <button className="world-edit-button" onClick={() => { setEditingProfile((value) => !value); setProfileNotice(""); }}>
+        <button className="world-edit-button" onClick={() => { if (!editingProfile) { setDraftName(profile.name); setDraftAvatar(profile.avatar); } setEditingProfile((value) => !value); setProfileNotice(""); }}>
           {editingProfile ? "收起" : "装扮角色"}
         </button>
         {editingProfile && (
