@@ -78,7 +78,7 @@ export function WorldHub() {
 
       <section className="world-hero">
         <div className="world-hero-copy">
-          <p className="world-kicker">WELCOME TO YOUR ADVENTURE</p>
+          <p className="world-kicker">开启你的冒险</p>
           <h1>欢迎来到<span>奇趣英语岛</span>！</h1>
           <p>听一听、找一找、交朋友。每一次探索，都是英语成长的一小步。</p>
           <div className="world-hero-actions">
@@ -123,7 +123,7 @@ export function WorldHub() {
 
       <section className="world-map-section" id="adventure-map">
         <div className="world-section-heading">
-          <div><p className="world-section-kicker">EXPLORE THE ISLAND</p><h2>冒险地图</h2></div>
+          <div><p className="world-section-kicker">探索奇趣英语岛</p><h2>冒险地图</h2></div>
           <span>岛上还有很多新朋友等你认识</span>
         </div>
         <div className="world-map-board">
@@ -153,7 +153,7 @@ export function WorldHub() {
 
       <section className="world-quest-section">
         <div className="world-section-heading">
-          <div><p className="world-section-kicker">LITTLE STEPS, BIG ADVENTURES</p><h2>我的冒险任务</h2></div>
+          <div><p className="world-section-kicker">一步一步，探索更大的世界</p><h2>我的冒险任务</h2></div>
           <span>{completedQuests} / {quests.length} 项已完成</span>
         </div>
         <div className="world-quest-grid">
@@ -170,7 +170,7 @@ export function WorldHub() {
 
       <section className="world-collection-section" id="companions">
         <div className="world-section-heading">
-          <div><p className="world-section-kicker">FRIENDS ON YOUR JOURNEY</p><h2>伙伴收藏册</h2></div>
+          <div><p className="world-section-kicker">和伙伴一起成长</p><h2>伙伴收藏册</h2></div>
           <span>已认识 {progress.ownedPetIds.length} / {COMPANIONS.length} 位伙伴</span>
         </div>
         <div className="world-companion-grid">
@@ -193,7 +193,7 @@ export function WorldHub() {
 
       <section className="world-learning-card">
         <div className="learning-card-icon">📚</div>
-        <div><p className="world-section-kicker">MY ENGLISH JOURNEY</p><h2>我的英语成长</h2><p>已经探索 <strong>{mastery.length}</strong> 个单词，还有 <strong>{mastery.filter((word) => word.score < 60).length}</strong> 个单词正在成长中。</p></div>
+        <div><p className="world-section-kicker">我的英语成长旅程</p><h2>我的英语成长</h2><p>已经探索 <strong>{mastery.length}</strong> 个单词，还有 <strong>{mastery.filter((word) => word.score < 60).length}</strong> 个单词正在成长中。</p></div>
         <Link href="/parents">家长查看学习报告 →</Link>
       </section>
 
