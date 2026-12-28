@@ -178,7 +178,7 @@ export function WorldHub() {
           </article>
           <article className="map-location dino-valley">
             <div className="location-art">🦕</div>
-            <div className="location-copy"><span className="location-status soon">建设中</span><h3>恐龙山谷</h3><p>认识史前动物，开启恐龙探险。</p><span className="location-coming">敬请期待</span></div>
+            <div className="location-copy"><span className="location-status open">现在开放</span><h3>恐龙山谷</h3><p>帮助小恐龙寻找物品，认识史前世界。</p><Link href="/dino-valley">进入恐龙山谷 <span>→</span></Link></div>
           </article>
           <article className="map-location block-workshop">
             <div className="location-art">🧱</div>
