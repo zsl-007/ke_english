@@ -47,6 +47,7 @@ npm run build
 
 ## Documentation
 
+- [World design blueprint](./docs/WORLD_DESIGN.md)
 - [Product design](./docs/PRODUCT_DESIGN.md)
 - [Game design](./docs/GAME_DESIGN.md)
 - [Database design](./docs/DATABASE_DESIGN.md)
