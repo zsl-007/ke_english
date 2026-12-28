@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("shopper can finish an order and earn coins", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/fruit-shop");
   await expect(page.getByRole("heading", { name: /阳光水果店/ })).toBeVisible();
   await expect(page.getByRole("button", { name: "显示题目" })).toHaveAttribute("aria-pressed", "false");
   await expect(page.locator("#customer-order-caption")).toBeHidden();
@@ -21,7 +21,7 @@ test("shopper can finish an order and earn coins", async ({ page }) => {
 });
 
 test("wrong answer does not reduce coins", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/fruit-shop");
   await expect(page.getByRole("heading", { name: /阳光水果店/ })).toBeVisible();
   await expect(page.getByRole("button", { name: "显示题目" })).toBeVisible();
   await expect(page.locator("#customer-order-caption")).toBeHidden();
@@ -35,7 +35,7 @@ test("wrong answer does not reduce coins", async ({ page }) => {
 });
 
 test("shopper can adopt a companion with earned coins", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/fruit-shop");
   await page.getByRole("button", { name: "apple" }).click();
   await page.getByRole("group", { name: "选择正确的水果" }).getByRole("button", { name: "下一位顾客" }).click();
   await page.getByRole("button", { name: "banana" }).click();
@@ -50,7 +50,7 @@ test("shopper can adopt a companion with earned coins", async ({ page }) => {
 });
 
 test("shopper can complete five different orders in one visit", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/fruit-shop");
   const fruits = ["apple", "banana", "orange", "grapes", "pear"];
 
   for (const [index, fruit] of fruits.entries()) {
