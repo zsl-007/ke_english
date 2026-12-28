@@ -3,8 +3,10 @@ import { expect, test } from "@playwright/test";
 test("shopper can finish an order and earn coins", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /Sunny Fruit Shop/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Hide words" })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Hide words" }).click();
-  await expect(page.getByRole("button", { name: "Show words" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Show words" })).toHaveAttribute("aria-pressed", "false");
+  await expect(page.getByRole("group", { name: "Choose a fruit" })).toBeVisible();
   await page.getByRole("button", { name: "Show words" }).click();
   await expect(page.getByText(/Hello! I want an apple, please/)).toBeVisible();
 
