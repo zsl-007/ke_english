@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 
 test("parent area shows local learning summary and exports data", async ({ page }) => {
@@ -13,6 +14,19 @@ test("parent area shows local learning summary and exports data", async ({ page 
   await page.getByRole("button", { name: "Export progress (JSON)" }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/ke-english-progress-.*\.json/);
+  const downloadPath = await download.path();
+  expect(downloadPath).toBeTruthy();
+  const exported = JSON.parse(await readFile(downloadPath!, "utf8")) as {
+    app: string;
+    storage: string;
+    progress: { completedOrders: number; coins: number };
+    vocabularyMastery: unknown[];
+  };
+  expect(exported.app).toBe("Ke English");
+  expect(exported.storage).toContain("not cloud-synced");
+  expect(exported.progress.completedOrders).toBe(1);
+  expect(exported.progress.coins).toBe(3);
+  expect(exported.vocabularyMastery).toHaveLength(1);
 });
 
 test("parent can clear local progress only after confirmation", async ({ page }) => {
