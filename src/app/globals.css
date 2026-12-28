@@ -117,3 +117,35 @@ h1 span { font-size: .75em; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+.parent-shell { max-width: 900px; margin: 0 auto; padding: 28px 24px 48px; }
+.parent-back { display: inline-block; margin-bottom: 24px; color: var(--green-dark); font-weight: 800; text-decoration: none; }
+.parent-header { margin-bottom: 22px; }
+.parent-header h1, .parent-gate h1 { margin: 0; font-size: clamp(28px, 5vw, 40px); }
+.parent-header > p:last-child, .parent-panel p, .parent-gate > p { color: var(--muted); line-height: 1.6; }
+.parent-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.parent-stat, .parent-panel { padding: 18px; border: 1px solid #e6eadb; border-radius: 17px; background: #fffefa; }
+.parent-stat { display: flex; flex-direction: column; gap: 8px; }
+.parent-stat span { color: var(--muted); font-size: 12px; font-weight: 700; }
+.parent-stat strong { color: var(--green-dark); font-size: 27px; }
+.parent-panel { margin-top: 14px; }
+.parent-panel h2 { margin: 0 0 10px; font-size: 19px; }
+.parent-gate { max-width: 480px; margin: 10vh auto 0; padding: 28px; }
+.parent-gate form { display: grid; gap: 10px; margin-top: 22px; }
+.parent-gate label { font-weight: 800; }
+.parent-gate input { min-height: 44px; padding: 8px 12px; border: 1px solid #cbd6c7; border-radius: 10px; font: inherit; }
+.parent-primary, .parent-danger { min-height: 42px; padding: 9px 15px; border: 0; border-radius: 11px; color: white; background: var(--green); cursor: pointer; font: inherit; font-weight: 800; }
+.parent-danger { background: #a64c3c; }
+.parent-note { font-size: 12px; }
+.parent-notice { color: var(--green-dark) !important; font-weight: 800; }
+.mastery-list { display: grid; gap: 8px; padding: 0; list-style: none; }
+.mastery-list li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #edf0e7; }
+.mastery-list li span:last-child { color: var(--muted); font-size: 12px; }
+.parent-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 620px) {
+  .parent-shell { padding: 18px 13px 32px; }
+  .parent-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .parent-stat { padding: 13px; }
+  .parent-stat strong { font-size: 23px; }
+  .mastery-list li { flex-direction: column; gap: 3px; }
+}
