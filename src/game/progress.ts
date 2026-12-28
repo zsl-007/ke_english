@@ -52,14 +52,19 @@ export function parseProgress(value: string | null): PlayerProgress {
       !Array.isArray(candidate.learningEvents) ||
       !Array.isArray(candidate.walletTransactions)
     ) return EMPTY_PROGRESS;
+
     const seenTransactions = new Set<string>();
+    const seenReferences = new Set<string>();
     const walletTransactions = candidate.walletTransactions.filter((transaction) => {
-      if (!isWalletTransaction(transaction) || seenTransactions.has(transaction.id)) return false;
+      if (!isWalletTransaction(transaction)) return false;
+      const referenceKey = `${transaction.type}:${transaction.referenceId}`;
+      if (seenTransactions.has(transaction.id) || seenReferences.has(referenceKey)) return false;
       seenTransactions.add(transaction.id);
+      seenReferences.add(referenceKey);
       return true;
     });
     const coins = walletTransactions.reduce((total, transaction) => total + transaction.amount, 0);
-    if (coins < 0) return EMPTY_PROGRESS;
+    if (!Number.isSafeInteger(coins) || coins < 0) return EMPTY_PROGRESS;
     return {
       version: 1,
       coins,
@@ -109,9 +114,11 @@ export function recordAttempt(
   if (!event.correct) return { ...progress, learningEvents };
 
   const transactionId = `order_reward:${event.orderId}`;
-  if (progress.walletTransactions.some((item) => item.id === transactionId)) {
+  if (progress.walletTransactions.some((item) => item.id === transactionId || (item.type === "order_reward" && item.referenceId === event.orderId))) {
     return { ...progress, learningEvents };
   }
+  const nextBalance = progress.coins + reward;
+  if (!Number.isSafeInteger(nextBalance)) return { ...progress, learningEvents };
 
   const transaction: WalletTransaction = {
     id: transactionId,
@@ -122,7 +129,7 @@ export function recordAttempt(
   };
   return {
     version: 1,
-    coins: progress.coins + reward,
+    coins: nextBalance,
     completedOrders: progress.completedOrders + 1,
     learningEvents,
     walletTransactions: [...progress.walletTransactions, transaction],
@@ -189,12 +196,15 @@ export function purchasePet(
   if (!petId || !Number.isSafeInteger(price) || price <= 0) {
     return { status: "invalid_price", progress };
   }
-  if (progress.ownedPetIds.includes(petId)) {
+  if (progress.ownedPetIds.includes(petId) || progress.walletTransactions.some((item) => item.id === `pet_purchase:${petId}` || (item.type === "pet_purchase" && item.referenceId === petId))) {
     return { status: "already_owned", progress };
   }
   if (progress.coins < price) {
     return { status: "insufficient_funds", progress };
   }
+  const nextBalance = progress.coins - price;
+  if (!Number.isSafeInteger(nextBalance)) return { status: "invalid_price", progress };
+
   const transaction: WalletTransaction = {
     id: `pet_purchase:${petId}`,
     amount: -price,
@@ -204,7 +214,7 @@ export function purchasePet(
   };
   const next: PlayerProgress = {
     ...progress,
-    coins: progress.coins - price,
+    coins: nextBalance,
     walletTransactions: [...progress.walletTransactions, transaction],
     ownedPetIds: [...progress.ownedPetIds, petId],
   };
