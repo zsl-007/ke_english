@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DINO_SUPPLIES } from "@/content/dino";
+import { DINO_SUPPLIES } from "../content/dino";
 import { chooseDinoSupply, dinoHint } from "./dino";
 
 describe("Dino Valley learning choices", () => {
