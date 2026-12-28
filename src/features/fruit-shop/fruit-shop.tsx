@@ -209,7 +209,6 @@ export function FruitShop() {
       <section className="feedback-row" role="status" aria-live="polite" aria-atomic="true">
         <div className="feedback-icon">{order.status === "completed" ? "🎉" : "💛"}</div>
         <p>{message}</p>
-        {order.status === "completed" && <button className="next-button" onClick={nextOrder}>下一位顾客 →</button>}
       </section>
 
       <footer className="game-footer">
