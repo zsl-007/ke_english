@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 
 test("parent area shows local learning summary and exports data", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/fruit-shop");
   await page.getByRole("button", { name: "apple" }).click();
   await page.getByRole("link", { name: "家长中心" }).click();
   await expect(page.getByRole("heading", { name: "家长中心" })).toBeVisible();
@@ -30,7 +30,7 @@ test("parent area shows local learning summary and exports data", async ({ page 
 });
 
 test("parent can clear local progress only after confirmation", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/fruit-shop");
   await page.getByRole("button", { name: "apple" }).click();
   await page.goto("/parents");
   await page.getByLabel("3 + 4 等于多少？").fill("7");
@@ -43,7 +43,7 @@ test("parent can clear local progress only after confirmation", async ({ page })
 });
 
 test("dismissing the clear confirmation preserves the learning record", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/fruit-shop");
   await page.getByRole("button", { name: "apple" }).click();
   await page.goto("/parents");
   await page.getByLabel("3 + 4 等于多少？").fill("7");
