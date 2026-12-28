@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import { FRUITS } from "@/content/fruits";
 import { MARKET_CHALLENGES } from "@/content/market-challenges";
-import { adjustMarketQuantity, getMarketCartTotal, getMarketChangeChoices, getMarketChangeDue, isMarketCartCorrect, marketCartQuantitiesCorrect, marketChangeIsCorrect, marketItemIsCorrect, type MarketCart } from "@/game/market-challenge";
+import { adjustMarketQuantity, getMarketCartTotal, getMarketExpectedTotal, getMarketChangeChoices, getMarketChangeDue, isMarketCartCorrect, marketChangeIsCorrect, marketItemIsCorrect, type MarketCart } from "@/game/market-challenge";
 import { getProgressSnapshot, recordAttempt, saveProgress } from "@/game/progress";
 
 const REWARD = 5;
@@ -22,8 +22,6 @@ export function MarketChallenge() {
   const challenge = MARKET_CHALLENGES[challengeIndex];
   const cartTotal = getMarketCartTotal(challenge, cart);
   const remainingBudget = challenge.budget - cartTotal;
-  const quantitiesCorrect = marketCartQuantitiesCorrect(challenge, cart);
-  const expectedChange = getMarketChangeDue(challenge);
   const changeChoices = getMarketChangeChoices(challenge);
   const options = useMemo(() => challenge.choices.map((id) => FRUITS.find((fruit) => fruit.id === id)!).filter(Boolean), [challenge]);
 
