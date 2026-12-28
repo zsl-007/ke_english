@@ -87,10 +87,12 @@ export function WorldHub() {
 
   const dinoWords = mastery.filter((word) => word.vocabularyId.startsWith("dino_")).length;
   const blockWords = mastery.filter((word) => word.vocabularyId.startsWith("block_") || word.vocabularyId.startsWith("shape_")).length;
+  const parrotWords = mastery.filter((word) => word.vocabularyId.startsWith("parrot_")).length;
   const quests = [
     { id: "orders", icon: "🧺", title: "水果店小帮手", detail: "完成 3 笔顾客订单", current: Math.min(progress.completedOrders, 3), total: 3 },
     { id: "dino", icon: "🦕", title: "恐龙山谷小帮手", detail: "认识 3 个恐龙山谷单词", current: Math.min(dinoWords, 3), total: 3 },
     { id: "blocks", icon: "🧱", title: "方块工坊建造师", detail: "认识 4 个颜色与形状单词", current: Math.min(blockWords, 4), total: 4 },
+    { id: "parrot", icon: "💌", title: "鹦鹉邮局送信员", detail: "认识 4 个问候与礼貌表达", current: Math.min(parrotWords, 4), total: 4 },
     { id: "words", icon: "📖", title: "单词收集家", detail: "探索 5 个英语单词", current: Math.min(mastery.length, 5), total: 5 },
     { id: "friend", icon: "🐾", title: "结交新伙伴", detail: "领养 1 位冒险伙伴", current: Math.min(progress.ownedPetIds.length, 1), total: 1 },
   ];
@@ -190,7 +192,7 @@ export function WorldHub() {
           </article>
           <article className="map-location parrot-post">
             <div className="location-art">🦜</div>
-            <div className="location-copy"><span className="location-status soon">建设中</span><h3>鹦鹉邮局</h3><p>听懂问候与简单对话，传递快乐邮件。</p><span className="location-coming">敬请期待</span></div>
+            <div className="location-copy"><span className="location-status open">现在开放</span><h3>鹦鹉邮局</h3><p>听懂问候与简单对话，传递快乐邮件。</p><Link href="/parrot-post">进入鹦鹉邮局 <span>→</span></Link></div>
           </article>
         </div>
       </section>

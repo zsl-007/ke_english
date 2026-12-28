@@ -8,7 +8,7 @@ test("world home introduces the island and links to the playable fruit town", as
   await expect(page.getByText("现在开放").first()).toBeVisible();
   await expect(page.getByRole("link", { name: /进入恐龙山谷/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: "恐龙山谷", exact: true })).toBeVisible();
-  await expect(page.getByText("建设中").first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /进入鹦鹉邮局/ })).toBeVisible();
   await page.getByRole("link", { name: /进入水果镇/ }).click();
   await expect(page.getByRole("heading", { name: /阳光水果店/ })).toBeVisible();
 });
@@ -27,7 +27,7 @@ test("player can customize and keep their explorer profile", async ({ page }) =>
 
 test("world quests reflect learning and companion progress", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByText("0 / 5 项已完成")).toBeVisible();
+  await expect(page.getByText("0 / 6 项已完成")).toBeVisible();
   await page.goto("/fruit-shop");
   await page.getByRole("button", { name: "apple" }).click();
   await page.goto("/");
