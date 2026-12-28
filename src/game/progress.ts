@@ -14,7 +14,7 @@ export type LearningEvent = {
 export type WalletTransaction = {
   id: string;
   amount: number;
-  type: "order_reward" | "pet_purchase";
+  type: "order_reward" | "activity_reward" | "pet_purchase";
   referenceId: string;
   createdAt: string;
 };
@@ -97,6 +97,7 @@ function isWalletTransaction(value: unknown): value is WalletTransaction {
   return typeof transaction.id === "string" &&
     Number.isSafeInteger(transaction.amount) &&
     ((transaction.type === "order_reward" && transaction.amount! > 0) ||
+      (transaction.type === "activity_reward" && transaction.amount! > 0) ||
       (transaction.type === "pet_purchase" && transaction.amount! < 0)) &&
     typeof transaction.referenceId === "string" &&
     typeof transaction.createdAt === "string";
@@ -106,6 +107,7 @@ export function recordAttempt(
   progress: PlayerProgress,
   event: LearningEvent,
   reward: number,
+  rewardType: "order_reward" | "activity_reward" = "order_reward",
 ): PlayerProgress {
   if (progress.learningEvents.some((item) => item.id === event.id)) return progress;
   if (!Number.isSafeInteger(reward) || reward <= 0) return { ...progress, learningEvents: [...progress.learningEvents, event] };
@@ -113,8 +115,8 @@ export function recordAttempt(
   const learningEvents = [...progress.learningEvents, event];
   if (!event.correct) return { ...progress, learningEvents };
 
-  const transactionId = `order_reward:${event.orderId}`;
-  if (progress.walletTransactions.some((item) => item.id === transactionId || (item.type === "order_reward" && item.referenceId === event.orderId))) {
+  const transactionId = `${rewardType}:${event.orderId}`;
+  if (progress.walletTransactions.some((item) => item.id === transactionId || (item.type === rewardType && item.referenceId === event.orderId))) {
     return { ...progress, learningEvents };
   }
   const nextBalance = progress.coins + reward;
@@ -123,14 +125,14 @@ export function recordAttempt(
   const transaction: WalletTransaction = {
     id: transactionId,
     amount: reward,
-    type: "order_reward",
+    type: rewardType,
     referenceId: event.orderId,
     createdAt: event.createdAt,
   };
   return {
     version: 1,
     coins: nextBalance,
-    completedOrders: progress.completedOrders + 1,
+    completedOrders: progress.completedOrders + (rewardType === "order_reward" ? 1 : 0),
     learningEvents,
     walletTransactions: [...progress.walletTransactions, transaction],
     ownedPetIds: progress.ownedPetIds,
