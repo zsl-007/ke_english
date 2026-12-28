@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("Block Workshop builds a requested color and shape, records both words, and awards once", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: /进入方块工坊/ }).click();
-  await expect(page.getByRole("heading", { name: /^方块工坊/ })).toBeVisible();
+  await expect(page.locator("h1")).toContainText("方块工坊");
   await expect(page.getByRole("button", { name: "显示题目" })).toHaveAttribute("aria-pressed", "false");
   await page.getByRole("button", { name: "显示题目" }).click();
   await expect(page.getByText(/Build a red square/)).toBeVisible();

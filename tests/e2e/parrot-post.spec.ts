@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("Parrot Post sends a contextual reply, records learning, and awards persistent coins", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: /进入鹦鹉邮局/ }).click();
-  await expect(page.getByRole("heading", { name: /^鹦鹉邮局/ })).toBeVisible();
+  await expect(page.locator("h1")).toContainText("鹦鹉邮局");
   await expect(page.getByRole("button", { name: "显示题目" })).toHaveAttribute("aria-pressed", "false");
   await expect(page.locator("#parrot-request-caption")).toBeHidden();
   await page.getByRole("button", { name: "显示题目" }).click();
