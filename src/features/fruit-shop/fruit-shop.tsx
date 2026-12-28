@@ -213,6 +213,7 @@ export function FruitShop() {
       <footer className="game-footer">
         <span>Made for curious little minds</span>
         <span>No rush. Mistakes are part of learning. 💚</span>
+        <Link href="/parents">Parent area</Link>
       </footer>
     </main>
   );
