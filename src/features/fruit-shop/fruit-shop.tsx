@@ -35,7 +35,8 @@ export function FruitShop() {
   );
   const choices = useMemo(() => {
     const pool = FRUITS.filter((fruit) => fruit.id !== target.id);
-    const distractors = pool.slice((orderIndex * 3) % pool.length, (orderIndex * 3) % pool.length + 3);
+    const start = (orderIndex * 3) % pool.length;
+    const distractors = Array.from({ length: 3 }, (_, offset) => pool[(start + offset) % pool.length]);
     return [target, ...distractors].sort((a, b) => a.name.localeCompare(b.name));
   }, [orderIndex, target]);
 
