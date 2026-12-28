@@ -5,8 +5,9 @@ A gentle, game-based English learning world for children. The home screen is the
 ## Current status
 
 - The world hub, local player profile, companion collection, and event-backed adventure quests are in place.
-- Playable locations: /fruit-shop (fruit shop listening and serving), /dino-valley (dinosaur valley listening and item search), and /block-workshop (color-and-shape block building).
-- 鹦鹉邮局 adds contextual greetings and polite replies with Pip, including speech, gentle hints, mastery tracking, and repeatable rewards.
+- Playable locations: /fruit-shop (fruit shop listening, multi-item shopping and budget planning), /dino-valley (dinosaur valley listening and item search), /block-workshop (color-and-shape block building), and /parrot-post (contextual greetings and polite replies with Pip).
+- 水果镇的 12 个采购挑战包含商品单价、购物预算、购物篮总价和超支反馈；挑战同时练习英语信息理解与基础数量规划。
+- Learning evidence is tracked across locations, with mastery and spaced review; mistakes never remove coins or progress.
 - Scenes currently use responsive 2D layouts and temporary emoji/CSS art. 3D production is deliberately out of scope for this phase.
 - Local-first; no account, ads, analytics trackers, or AI API required.
 
@@ -25,7 +26,7 @@ Open http://localhost:3000.
 ## Routes
 
 - / — 奇趣英语岛世界首页：角色、地图、跨地点任务和伙伴收藏。
-- /fruit-shop — 水果镇：快速接单与多商品采购挑战，练习句子理解、数字和数量规划。
+- /fruit-shop — 水果镇：快速接单、多商品采购、单价与预算规划。
 - /dino-valley — 恐龙山谷：听英语请求，帮助恐龙寻找物品。
 - /block-workshop — 方块工坊：听懂颜色和形状指令，选择积木搭建作品。
 - /parrot-post — 鹦鹉邮局：听懂日常情境，选择合适的英语问候与回信。
