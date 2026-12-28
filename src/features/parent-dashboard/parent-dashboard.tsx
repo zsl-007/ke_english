@@ -24,7 +24,7 @@ export function ParentDashboard() {
       setUnlocked(true);
       setNotice("");
     } else {
-      setNotice("That answer wasn't quite right. Please try again.");
+      setNotice("答案不太对哦，请再试一次。");
     }
   }
 
@@ -45,30 +45,30 @@ export function ParentDashboard() {
     anchor.click();
     anchor.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
-    setNotice("Your progress file has been prepared.");
+    setNotice("学习记录文件已准备好。");
   }
 
   function clearData() {
-    const confirmed = window.confirm("Clear all Ke English progress saved in this browser? This cannot be undone. Export a backup first if you want to keep it.");
+    const confirmed = window.confirm("确定清除此浏览器中保存的全部学习记录吗？此操作无法撤销。如需保留，请先导出备份。");
     if (!confirmed) return;
     saveProgress({ ...EMPTY_PROGRESS, learningEvents: [], walletTransactions: [], ownedPetIds: [] });
-    setNotice("This browser's learning record has been cleared.");
+    setNotice("此浏览器中的学习记录已清除。");
   }
 
   if (!unlocked) {
     return (
       <main className="parent-shell">
-        <Link className="parent-back" href="/">← Back to the fruit shop</Link>
+        <Link className="parent-back" href="/">← 返回水果商店</Link>
         <section className="parent-panel parent-gate">
-          <p className="eyebrow">GROWN-UPS ONLY</p>
-          <h1>Parent area</h1>
-          <p>A quick check helps prevent little hands from opening this area by accident.</p>
+          <p className="eyebrow">家长专属</p>
+          <h1>家长中心</h1>
+          <p>完成一个简单算术题，避免孩子误入家长中心。</p>
           <form onSubmit={unlock}>
-            <label htmlFor="parent-answer">What is 3 + 4?</label>
+            <label htmlFor="parent-answer">3 + 4 等于多少？</label>
             <input id="parent-answer" inputMode="numeric" autoComplete="off" value={answer} onChange={(event) => setAnswer(event.target.value)} />
-            <button className="parent-primary" type="submit">Continue</button>
+            <button className="parent-primary" type="submit">进入家长中心</button>
           </form>
-          <p className="parent-note">This is a child-safety speed bump, not a secure password or account login.</p>
+          <p className="parent-note">此算术题仅用于防止孩子误触，并非安全密码或账号登录。</p>
           {notice && <p role="alert" className="parent-notice">{notice}</p>}
         </section>
       </main>
@@ -77,23 +77,23 @@ export function ParentDashboard() {
 
   return (
     <main className="parent-shell">
-      <Link className="parent-back" href="/">← Back to the fruit shop</Link>
+      <Link className="parent-back" href="/">← 返回水果商店</Link>
       <header className="parent-header">
-        <p className="eyebrow">KE ENGLISH · FAMILY VIEW</p>
-        <h1>Learning at a glance</h1>
-        <p>Encouraging progress, one little step at a time.</p>
+        <p className="eyebrow">柯背单词 · 家庭视图</p>
+        <h1>学习情况一览</h1>
+        <p>记录每一点进步，见证孩子慢慢成长。</p>
       </header>
-      <section className="parent-stats" aria-label="Learning summary">
-        <article className="parent-stat"><span>Orders completed</span><strong>{progress.completedOrders}</strong></article>
-        <article className="parent-stat"><span>Coins available</span><strong>{progress.coins}</strong></article>
-        <article className="parent-stat"><span>Words explored</span><strong>{mastery.length}</strong></article>
-        <article className="parent-stat"><span>Words growing</span><strong>{mastery.filter((word) => word.score < 60).length}</strong></article>
-        <article className="parent-stat"><span>Words feeling familiar</span><strong>{knownWords}</strong></article>
-        <article className="parent-stat"><span>Practice accuracy</span><strong>{accuracy}%</strong></article>
+      <section className="parent-stats" aria-label="学习概览">
+        <article className="parent-stat"><span>完成订单</span><strong>{progress.completedOrders}</strong></article>
+        <article className="parent-stat"><span>当前金币</span><strong>{progress.coins}</strong></article>
+        <article className="parent-stat"><span>练习单词</span><strong>{mastery.length}</strong></article>
+        <article className="parent-stat"><span>成长中的单词</span><strong>{mastery.filter((word) => word.score < 60).length}</strong></article>
+        <article className="parent-stat"><span>已熟悉的单词</span><strong>{knownWords}</strong></article>
+        <article className="parent-stat"><span>练习正确率</span><strong>{accuracy}%</strong></article>
       </section>
       <section className="parent-panel">
-        <h2>Vocabulary journey</h2>
-        {mastery.length === 0 ? <p>No practice recorded yet. A few fruit-shop orders will start the learning journey.</p> : (
+        <h2>单词成长记录</h2>
+        {mastery.length === 0 ? <p>还没有练习记录。完成几笔水果订单，就能开启单词学习之旅。</p> : (
           <ul className="mastery-list">
             {mastery.map((item) => {
               const fruit = FRUITS.find((entry) => entry.id === item.vocabularyId);
@@ -101,17 +101,17 @@ export function ParentDashboard() {
             })}
           </ul>
         )}
-        <p className="parent-note">Words are scheduled for gentle review based on practice history. Mastery is estimated from repeated evidence, not a one-time quiz.</p>
+        <p className="parent-note">系统会根据练习情况安排温和复习。单词掌握程度由多次练习综合估算，而不是一次答题决定。</p>
       </section>
       <section className="parent-panel">
-        <h2>Little companions</h2>
-        <p>{progress.ownedPetIds.length ? COMPANIONS.filter((pet) => progress.ownedPetIds.includes(pet.id)).map((pet) => `${pet.emoji} ${pet.name}`).join(" · ") : "No companions adopted yet."}</p>
+        <h2>已领养的伙伴</h2>
+        <p>{progress.ownedPetIds.length ? COMPANIONS.filter((pet) => progress.ownedPetIds.includes(pet.id)).map((pet) => `${pet.emoji} ${pet.name}`).join(" · ") : "还没有领养伙伴。"}</p>
       </section>
       <section className="parent-panel parent-data">
-        <h2>Family data controls</h2>
-        <p>Progress is stored in this browser on this device. It is not uploaded or synchronized to the cloud.</p>
+        <h2>家庭数据管理</h2>
+        <p>学习记录保存在这台设备的当前浏览器中，不会上传或同步到云端。</p>
         <div className="parent-actions">
-          <button className="parent-primary" type="button" onClick={exportData}>Export progress (JSON)</button>
+          <button className="parent-primary" type="button" onClick={exportData}>导出学习记录（JSON）</button>
           <button className="parent-danger" type="button" onClick={clearData}>Clear this browser&apos;s progress</button>
         </div>
         {notice && <p className="parent-notice" role="status">{notice}</p>}
