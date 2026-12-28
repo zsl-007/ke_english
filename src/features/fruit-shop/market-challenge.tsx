@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import { FRUITS } from "@/content/fruits";
 import { MARKET_CHALLENGES } from "@/content/market-challenges";
-import { adjustMarketQuantity, getMarketCartTotal, isMarketCartCorrect, marketCartQuantitiesCorrect, marketItemIsCorrect, type MarketCart } from "@/game/market-challenge";
+import { adjustMarketQuantity, getMarketCartTotal, getMarketChangeChoices, getMarketChangeDue, isMarketCartCorrect, marketCartQuantitiesCorrect, marketChangeIsCorrect, marketItemIsCorrect, type MarketCart } from "@/game/market-challenge";
 import { getProgressSnapshot, recordAttempt, saveProgress } from "@/game/progress";
 
 const REWARD = 5;
@@ -11,6 +11,7 @@ const REWARD = 5;
 export function MarketChallenge() {
   const [challengeIndex, setChallengeIndex] = useState(0);
   const [cart, setCart] = useState<MarketCart>({});
+  const [selectedChange, setSelectedChange] = useState<number | null>(null);
   const [attempts, setAttempts] = useState(0);
   const [hintLevel, setHintLevel] = useState(0);
   const [completed, setCompleted] = useState(false);
@@ -22,6 +23,8 @@ export function MarketChallenge() {
   const cartTotal = getMarketCartTotal(challenge, cart);
   const remainingBudget = challenge.budget - cartTotal;
   const quantitiesCorrect = marketCartQuantitiesCorrect(challenge, cart);
+  const expectedChange = getMarketChangeDue(challenge);
+  const changeChoices = getMarketChangeChoices(challenge);
   const options = useMemo(() => challenge.choices.map((id) => FRUITS.find((fruit) => fruit.id === id)!).filter(Boolean), [challenge]);
 
   function speakOrder() {
@@ -40,7 +43,9 @@ export function MarketChallenge() {
     if (completed) return;
     sessionId.current ??= window.crypto.randomUUID();
     const nextAttempts = attempts + 1;
-    const correct = isMarketCartCorrect(challenge, cart);
+    const basketCorrect = isMarketCartCorrect(challenge, cart);
+    const changeCorrect = marketChangeIsCorrect(challenge, selectedChange);
+    const correct = basketCorrect && changeCorrect;
     const overBudget = cartTotal > challenge.budget;
     const orderId = `${sessionId.current}:market:${challenge.id}:${runIndex.current}`;
     const now = new Date().toISOString();
@@ -64,7 +69,7 @@ export function MarketChallenge() {
     setAttempts(nextAttempts);
     if (correct) {
       setCompleted(true);
-      setFeedback(`采购单完成！两项货物和数量都正确，获得 ${REWARD} 枚金币！`);
+      setFeedback(`收银成功！采购单和找零都正确，获得 ${REWARD} 枚金币！`);
       return;
     }
     const nextHint = Math.min(2, hintLevel + 1);
@@ -73,15 +78,20 @@ export function MarketChallenge() {
       ? nextHint === 1
         ? `采购单还差一点！购物篮花了 ${cartTotal} 金币，超过 ${challenge.budget} 金币预算。减少一些水果数量再试试。`
         : `小提示：${challenge.hint} 还需要减少花费，预算是 ${challenge.budget} 金币。`
-      : nextHint === 1
-        ? "采购单还差一点！再听一次，特别留意 two、three 这样的数量词。"
-        : `小提示：${challenge.hint} 记得同时检查总花费，不能超过 ${challenge.budget} 金币。`);
+      : basketCorrect && !changeCorrect
+        ? nextHint === 1
+          ? `购物篮准备正确！顾客付了 ${challenge.cashTendered} 金币，再算算应该找回多少。`
+          : `小提示：找零 = 付款金额 - 商品总价。商品总价是 ${getMarketExpectedTotal(challenge)} 金币。`
+        : nextHint === 1
+          ? "采购单还差一点！再听一次，特别留意 two、three 这样的数量词。"
+          : `小提示：${challenge.hint} 记得同时检查总花费，不能超过 ${challenge.budget} 金币。`);
   }
 
   function nextChallenge() {
     runIndex.current += 1;
     setChallengeIndex((index) => (index + 1) % MARKET_CHALLENGES.length);
     setCart({});
+    setSelectedChange(null);
     setAttempts(0);
     setHintLevel(0);
     setCompleted(false);
@@ -92,7 +102,7 @@ export function MarketChallenge() {
   return (
     <section className="market-challenge" aria-label="水果镇进阶采购挑战">
       <div className="market-challenge-heading">
-        <div><p className="eyebrow">进阶玩法 · 多步骤任务</p><h2>水果节采购行动 <span>🧺</span></h2><p>不只找出一种水果：听懂整张采购单，规划水果数量，还要在预算内完成装篮。</p></div>
+        <div><p className="eyebrow">进阶玩法 · 多步骤任务</p><h2>水果节采购行动 <span>🧺</span></h2><p>听懂采购单、规划预算，再帮顾客准确找零，完成一笔完整交易。</p></div>
         <div className="market-challenge-progress"><strong>{challengeIndex + 1}/{MARKET_CHALLENGES.length}</strong><span>章节任务</span></div>
       </div>
       <div className="market-mission-card">
@@ -119,14 +129,20 @@ export function MarketChallenge() {
         </div>
         <div className="market-basket-summary"><span>🧺 购物篮 · {options.reduce((total, fruit) => total + (cart[fruit.id] ?? 0), 0)} 件水果</span><strong>预算 {challenge.budget} 金币</strong></div>
         <div className={remainingBudget < 0 ? "market-budget-panel over-budget" : "market-budget-panel"} aria-live="polite"><span>预计花费 <strong>{cartTotal}</strong> 金币</span><span>{remainingBudget >= 0 ? `还可使用 ${remainingBudget} 金币` : `超出预算 ${Math.abs(remainingBudget)} 金币`}</span></div>
+        <div className="market-cashier-panel">
+          <div><strong>🪙 收银台</strong><span>顾客付了 {challenge.cashTendered} 金币，请选择应该找回的金额。</span></div>
+          <div className="market-change-choices" role="group" aria-label="选择找零金额">
+            {changeChoices.map((amount) => <button key={amount} type="button" className={selectedChange === amount ? "market-change-choice selected" : "market-change-choice"} aria-pressed={selectedChange === amount} disabled={completed} onClick={() => setSelectedChange(amount)}>{amount} 金币</button>)}
+          </div>
+        </div>
         <div className="market-challenge-feedback" role="status" aria-live="polite" aria-atomic="true"><span>{completed ? "🏆" : "🧭"}</span><p>{feedback}</p></div>
         <div className="market-challenge-actions">
           {completed
             ? <button className="next-button" onClick={nextChallenge}>下一项采购任务 →</button>
-            : <button className="market-check-button" onClick={checkCart}>核对采购单</button>}
+            : <button className="market-check-button" onClick={checkCart}>核对订单与找零</button>}
         </div>
       </div>
-      <p className="market-challenge-note">挑战重点：听力理解、数量信息与预算规划。每种水果都有单价；数量正确还不够，购物篮总价也必须在预算内。不限时，答错不扣金币。</p>
+      <p className="market-challenge-note">挑战重点：英语听力、数量信息、预算规划与简单减法。不限时，答错不扣金币；只有完成整笔交易才获得奖励。</p>
     </section>
   );
 }

@@ -283,6 +283,14 @@ h1 span { font-size: .75em; }
 .market-budget-panel { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 7px; padding: 11px 13px; border: 1px solid #dce9d5; border-radius: 12px; color: #3f704e; background: #f5fbf0; font-size: 12px; font-weight: 800; }
 .market-budget-panel strong { font-size: 16px; }
 .market-budget-panel.over-budget { border-color: #efc7ad; color: #a34c2c; background: #fff4ec; }
+.market-cashier-panel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 9px; padding: 12px 13px; border: 1px solid #e5dfc8; border-radius: 12px; background: #fffaf0; }
+.market-cashier-panel > div:first-child { display: flex; flex-direction: column; gap: 4px; }
+.market-cashier-panel strong { color: #705a2c; font-size: 13px; }
+.market-cashier-panel span { color: #81734f; font-size: 11px; line-height: 1.5; }
+.market-change-choices { display: flex; flex-wrap: wrap; gap: 7px; }
+.market-change-choice { min-height: 34px; padding: 7px 11px; border: 1px solid #e3d6b3; border-radius: 9px; color: #80662e; background: #fff; cursor: pointer; font: inherit; font-size: 11px; font-weight: 800; }
+.market-change-choice.selected { border-color: #548763; color: #fff; background: #548763; }
+.market-change-choice:disabled { cursor: default; opacity: .7; }
 .market-challenge-feedback { display: flex; align-items: center; gap: 10px; min-height: 58px; margin-top: 13px; padding: 10px 12px; border: 1px solid #e7eadb; border-radius: 12px; background: #fffefa; }
 .market-challenge-feedback > span { font-size: 23px; }.market-challenge-feedback p { margin: 0; color: #526457; font-size: 12px; font-weight: 700; line-height: 1.6; }
 .market-challenge-actions { display: flex; justify-content: flex-end; margin-top: 12px; }

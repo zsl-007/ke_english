@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MARKET_CHALLENGES } from "../content/market-challenges";
-import { adjustMarketQuantity, getMarketCartTotal, isMarketCartCorrect, marketCartQuantitiesCorrect, marketCartWithinBudget, marketItemIsCorrect } from "./market-challenge";
+import { adjustMarketQuantity, getMarketCartTotal, getMarketChangeChoices, getMarketChangeDue, getMarketExpectedTotal, isMarketCartCorrect, marketCartQuantitiesCorrect, marketCartWithinBudget, marketChangeIsCorrect, marketItemIsCorrect } from "./market-challenge";
 
 describe("market challenge orders", () => {
   const challenge = MARKET_CHALLENGES[0];
@@ -16,6 +16,20 @@ describe("market challenge orders", () => {
     expect(marketCartWithinBudget(challenge, overBudget)).toBe(false);
     expect(isMarketCartCorrect(challenge, overBudget)).toBe(false);
     expect(marketCartWithinBudget(challenge, { fruit_apple: 2, fruit_banana: 3 })).toBe(true);
+  });
+  it("calculates the exact change and offers distinct nearby choices", () => {
+    expect(getMarketExpectedTotal(challenge)).toBe(12);
+    expect(getMarketChangeDue(challenge)).toBe(8);
+    expect(getMarketChangeChoices(challenge)).toEqual([6, 8, 10]);
+    expect(marketChangeIsCorrect(challenge, 8)).toBe(true);
+    expect(marketChangeIsCorrect(challenge, 6)).toBe(false);
+    expect(marketChangeIsCorrect(challenge, null)).toBe(false);
+  });
+  it("keeps every challenge within its stated budget and payment above the total", () => {
+    for (const item of MARKET_CHALLENGES) {
+      expect(getMarketExpectedTotal(item)).toBe(item.budget);
+      expect(item.cashTendered).toBeGreaterThan(item.budget);
+    }
   });
   it("checks each line item independently for learning evidence", () => {
     expect(marketItemIsCorrect(challenge, "fruit_apple", 2)).toBe(true);

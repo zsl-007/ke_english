@@ -6,6 +6,23 @@ export function getMarketCartTotal(challenge: MarketChallenge, cart: MarketCart)
   return challenge.choices.reduce((total, fruitId) => total + (cart[fruitId] ?? 0) * (challenge.unitPrices[fruitId] ?? 0), 0);
 }
 
+export function getMarketExpectedTotal(challenge: MarketChallenge): number {
+  return challenge.items.reduce((total, item) => total + item.quantity * (challenge.unitPrices[item.fruitId] ?? 0), 0);
+}
+
+export function getMarketChangeDue(challenge: MarketChallenge): number {
+  return challenge.cashTendered - getMarketExpectedTotal(challenge);
+}
+
+export function getMarketChangeChoices(challenge: MarketChallenge): number[] {
+  const change = getMarketChangeDue(challenge);
+  return [...new Set([Math.max(0, change - 2), change, change + 2])].sort((a, b) => a - b);
+}
+
+export function marketChangeIsCorrect(challenge: MarketChallenge, selectedChange: number | null): boolean {
+  return selectedChange === getMarketChangeDue(challenge);
+}
+
 export function marketCartQuantitiesCorrect(challenge: MarketChallenge, cart: MarketCart): boolean {
   const expected = new Map(challenge.items.map((item) => [item.fruitId, item.quantity]));
   return challenge.choices.every((fruitId) => (cart[fruitId] ?? 0) === (expected.get(fruitId) ?? 0));
