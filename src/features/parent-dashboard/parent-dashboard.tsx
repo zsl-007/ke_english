@@ -104,7 +104,7 @@ export function ParentDashboard() {
           <ul className="mastery-list">
             {mastery.map((item) => {
               const word = FRUITS.find((entry) => entry.id === item.vocabularyId) ?? DINO_SUPPLIES.find((entry) => entry.id === item.vocabularyId) ?? BLOCK_COLORS.find((entry) => entry.id === item.vocabularyId) ?? BLOCK_SHAPES.find((entry) => entry.id === item.vocabularyId);
-              return <li key={item.vocabularyId}><span>{word?.emoji ?? "📘"} {word?.name ?? item.vocabularyId}</span><span>{item.score}% · {item.attempts} 次练习</span></li>;
+              return <li key={item.vocabularyId}><span>{word && "emoji" in word ? word.emoji : word ? "🧱" : "📘"} {word?.name ?? item.vocabularyId}</span><span>{item.score}% · {item.attempts} 次练习</span></li>;
             })}
           </ul>
         )}
