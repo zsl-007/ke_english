@@ -57,7 +57,7 @@ export function DinoValley() {
       hintLevel,
       createdAt: now,
     };
-    saveProgress(recordAttempt(getProgressSnapshot(), event, REWARD));
+    saveProgress(recordAttempt(getProgressSnapshot(), event, REWARD, "activity_reward"));
     setAttempts(nextAttempts);
     if (correct) {
       setCompleted(true);
