@@ -4,6 +4,9 @@ import Link from "next/link";
 import { useMemo, useState, type FormEvent } from "react";
 import { COMPANIONS } from "@/content/companions";
 import { FRUITS } from "@/content/fruits";
+import { DINO_SUPPLIES } from "@/content/dino";
+
+const PROFILE_KEY = "ke-english.player-profile.v1";
 import { projectVocabularyMastery } from "@/game/mastery";
 import { EMPTY_PROGRESS, getProgressSnapshot, getServerProgressSnapshot, saveProgress, subscribeProgress } from "@/game/progress";
 import { useSyncExternalStore } from "react";
@@ -35,6 +38,7 @@ export function ParentDashboard() {
       storage: "This browser only; not cloud-synced.",
       progress,
       vocabularyMastery: mastery,
+      playerProfile: (() => { try { return JSON.parse(window.localStorage.getItem(PROFILE_KEY) ?? "null"); } catch { return null; } })(),
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -52,7 +56,9 @@ export function ParentDashboard() {
     const confirmed = window.confirm("确定清除此浏览器中保存的全部学习记录吗？此操作无法撤销。如需保留，请先导出备份。");
     if (!confirmed) return;
     saveProgress({ ...EMPTY_PROGRESS, learningEvents: [], walletTransactions: [], ownedPetIds: [] });
-    setNotice("此浏览器中的学习记录已清除。");
+    try { window.localStorage.removeItem(PROFILE_KEY); } catch { /* Continue clearing the learning ledger. */ }
+    window.dispatchEvent(new Event("ke-english-player-profile"));
+    setNotice("此浏览器中的学习记录和角色资料已清除。");
   }
 
   if (!unlocked) {
@@ -96,8 +102,8 @@ export function ParentDashboard() {
         {mastery.length === 0 ? <p>还没有练习记录。完成几笔水果订单，就能开启单词学习之旅。</p> : (
           <ul className="mastery-list">
             {mastery.map((item) => {
-              const fruit = FRUITS.find((entry) => entry.id === item.vocabularyId);
-              return <li key={item.vocabularyId}><span>{fruit?.emoji ?? "📘"} {fruit?.name ?? item.vocabularyId}</span><span>{item.score}% · {item.attempts} 次练习</span></li>;
+              const word = FRUITS.find((entry) => entry.id === item.vocabularyId) ?? DINO_SUPPLIES.find((entry) => entry.id === item.vocabularyId);
+              return <li key={item.vocabularyId}><span>{word?.emoji ?? "📘"} {word?.name ?? item.vocabularyId}</span><span>{item.score}% · {item.attempts} 次练习</span></li>;
             })}
           </ul>
         )}
