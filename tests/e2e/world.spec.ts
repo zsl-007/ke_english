@@ -5,7 +5,8 @@ test("world home introduces the island and links to the playable fruit town", as
   await expect(page.getByRole("heading", { name: /欢迎来到奇趣英语岛/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: "冒险地图" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "水果镇" })).toBeVisible();
-  await expect(page.getByText("现在开放")).toBeVisible();
+  await expect(page.getByText("现在开放").first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /进入恐龙山谷/ })).toBeVisible();
   await expect(page.getByText("恐龙山谷")).toBeVisible();
   await expect(page.getByText("建设中").first()).toBeVisible();
   await page.getByRole("link", { name: /进入水果镇/ }).click();
