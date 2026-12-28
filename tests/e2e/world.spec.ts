@@ -28,6 +28,8 @@ test("player can customize and keep their explorer profile", async ({ page }) =>
 test("world quests reflect learning and companion progress", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByText("0 / 6 项已完成")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "主线故事：奇趣水果节" })).toBeVisible();
+  await expect(page.getByText("0 / 4 个准备任务")).toBeVisible();
   await page.goto("/fruit-shop");
   await page.getByRole("button", { name: "apple", exact: true }).click();
   await page.goto("/");

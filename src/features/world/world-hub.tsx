@@ -88,6 +88,14 @@ export function WorldHub() {
   const dinoWords = mastery.filter((word) => word.vocabularyId.startsWith("dino_")).length;
   const blockWords = mastery.filter((word) => word.vocabularyId.startsWith("block_") || word.vocabularyId.startsWith("shape_")).length;
   const parrotWords = mastery.filter((word) => word.vocabularyId.startsWith("parrot_")).length;
+  const marketMissions = progress.walletTransactions.filter((item) => item.type === "activity_reward" && item.referenceId.includes(":market:")).length;
+  const campaignSteps = [
+    { id: "market", icon: "🧺", title: "准备水果节采购篮", href: "/fruit-shop", done: marketMissions > 0 },
+    { id: "dino", icon: "🦕", title: "寻找庆典伙伴的补给", href: "/dino-valley", done: progress.walletTransactions.some((item) => item.type === "activity_reward" && item.referenceId.includes(":dino:")) },
+    { id: "blocks", icon: "🧱", title: "搭建庆典舞台", href: "/block-workshop", done: progress.walletTransactions.some((item) => item.type === "activity_reward" && item.referenceId.includes(":block:")) },
+    { id: "parrot", icon: "💌", title: "寄出庆典邀请函", href: "/parrot-post", done: progress.walletTransactions.some((item) => item.type === "activity_reward" && item.referenceId.includes(":parrot:")) },
+  ];
+  const campaignDone = campaignSteps.filter((step) => step.done).length;
   const quests = [
     { id: "orders", icon: "🧺", title: "水果店小帮手", detail: "完成 3 笔顾客订单", current: Math.min(progress.completedOrders, 3), total: 3 },
     { id: "dino", icon: "🦕", title: "恐龙山谷小帮手", detail: "认识 3 个恐龙山谷单词", current: Math.min(dinoWords, 3), total: 3 },
@@ -195,6 +203,12 @@ export function WorldHub() {
             <div className="location-copy"><span className="location-status open">现在开放</span><h3>鹦鹉邮局</h3><p>听懂问候与简单对话，传递快乐邮件。</p><Link href="/parrot-post">进入鹦鹉邮局 <span>→</span></Link></div>
           </article>
         </div>
+      </section>
+
+      <section className="world-campaign-section" aria-label="水果节主线冒险">
+        <div className="world-section-heading"><div><p className="world-section-kicker">四个地点，一起完成大冒险</p><h2>主线故事：奇趣水果节</h2></div><span>{campaignDone} / {campaignSteps.length} 个准备任务</span></div>
+        <p className="world-campaign-intro">岛上的水果节就要开始了！需要你走访四个地点，准备食物、帮助恐龙朋友、搭建舞台，再把邀请函送到每位伙伴手中。</p>
+        <div className="world-campaign-grid">{campaignSteps.map((step) => <Link className={step.done ? "world-campaign-step done" : "world-campaign-step"} href={step.href} key={step.id}><span>{step.icon}</span><strong>{step.title}</strong><small>{step.done ? "已完成 ✓" : "前往完成 →"}</small></Link>)}</div>
       </section>
 
       <section className="world-quest-section">

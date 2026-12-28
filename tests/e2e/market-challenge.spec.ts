@@ -26,6 +26,8 @@ test("market challenge requires a multi-item basket with exact quantities and pe
   await page.getByRole("button", { name: "核对采购单" }).click();
   await expect(page.getByText(/采购单还差一点/)).toBeVisible();
   await expect(page.getByLabel("5 枚金币")).toBeVisible();
+  await page.goto("/");
+  await expect(page.getByText("1 / 4 个准备任务")).toBeVisible();
 });
 
 test("market challenge gives a second hint without punishment", async ({ page }) => {
