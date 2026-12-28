@@ -69,9 +69,9 @@ export function MarketChallenge() {
     }
     const nextHint = Math.min(2, hintLevel + 1);
     setHintLevel(nextHint);
-    setFeedback(overBudget && quantitiesCorrect
+    setFeedback(overBudget
       ? nextHint === 1
-        ? `数量都正确！不过购物篮花了 ${cartTotal} 金币，超过 ${challenge.budget} 金币预算。试着换一种更省钱的搭配。`
+        ? `采购单还差一点！购物篮花了 ${cartTotal} 金币，超过 ${challenge.budget} 金币预算。减少一些水果数量再试试。`
         : `小提示：${challenge.hint} 还需要减少花费，预算是 ${challenge.budget} 金币。`
       : nextHint === 1
         ? "采购单还差一点！再听一次，特别留意 two、three 这样的数量词。"
