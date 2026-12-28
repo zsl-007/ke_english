@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import { FRUITS } from "@/content/fruits";
 import { MARKET_CHALLENGES } from "@/content/market-challenges";
-import { adjustMarketQuantity, isMarketCartCorrect, marketItemIsCorrect, type MarketCart } from "@/game/market-challenge";
+import { adjustMarketQuantity, getMarketCartTotal, isMarketCartCorrect, marketCartQuantitiesCorrect, marketItemIsCorrect, type MarketCart } from "@/game/market-challenge";
 import { getProgressSnapshot, recordAttempt, saveProgress } from "@/game/progress";
 
 const REWARD = 5;
@@ -19,6 +19,9 @@ export function MarketChallenge() {
   const sessionId = useRef<string | null>(null);
   const runIndex = useRef(0);
   const challenge = MARKET_CHALLENGES[challengeIndex];
+  const cartTotal = getMarketCartTotal(challenge, cart);
+  const remainingBudget = challenge.budget - cartTotal;
+  const quantitiesCorrect = marketCartQuantitiesCorrect(challenge, cart);
   const options = useMemo(() => challenge.choices.map((id) => FRUITS.find((fruit) => fruit.id === id)!).filter(Boolean), [challenge]);
 
   function speakOrder() {
@@ -38,6 +41,7 @@ export function MarketChallenge() {
     sessionId.current ??= window.crypto.randomUUID();
     const nextAttempts = attempts + 1;
     const correct = isMarketCartCorrect(challenge, cart);
+    const overBudget = cartTotal > challenge.budget;
     const orderId = `${sessionId.current}:market:${challenge.id}:${runIndex.current}`;
     const now = new Date().toISOString();
     let nextProgress = getProgressSnapshot();
@@ -65,9 +69,13 @@ export function MarketChallenge() {
     }
     const nextHint = Math.min(2, hintLevel + 1);
     setHintLevel(nextHint);
-    setFeedback(nextHint === 1
-      ? "采购单还差一点！再听一次，特别留意 two、three 这样的数量词。"
-      : `小提示：${challenge.hint}`);
+    setFeedback(overBudget && quantitiesCorrect
+      ? nextHint === 1
+        ? `数量都正确！不过购物篮花了 ${cartTotal} 金币，超过 ${challenge.budget} 金币预算。试着换一种更省钱的搭配。`
+        : `小提示：${challenge.hint} 还需要减少花费，预算是 ${challenge.budget} 金币。`
+      : nextHint === 1
+        ? "采购单还差一点！再听一次，特别留意 two、three 这样的数量词。"
+        : `小提示：${challenge.hint} 记得同时检查总花费，不能超过 ${challenge.budget} 金币。`);
   }
 
   function nextChallenge() {
@@ -84,7 +92,7 @@ export function MarketChallenge() {
   return (
     <section className="market-challenge" aria-label="水果镇进阶采购挑战">
       <div className="market-challenge-heading">
-        <div><p className="eyebrow">进阶玩法 · 多步骤任务</p><h2>水果节采购行动 <span>🧺</span></h2><p>不只找出一种水果：听懂整张采购单，记住每种水果的数量，再完成装篮任务。</p></div>
+        <div><p className="eyebrow">进阶玩法 · 多步骤任务</p><h2>水果节采购行动 <span>🧺</span></h2><p>不只找出一种水果：听懂整张采购单，规划水果数量，还要在预算内完成装篮。</p></div>
         <div className="market-challenge-progress"><strong>{challengeIndex + 1}/{MARKET_CHALLENGES.length}</strong><span>章节任务</span></div>
       </div>
       <div className="market-mission-card">
@@ -100,7 +108,7 @@ export function MarketChallenge() {
             <article className="market-stock-card" key={fruit.id}>
               <span className="market-stock-emoji" aria-hidden="true">{fruit.emoji}</span>
               <strong>{fruit.name}</strong>
-              <span className="market-stock-color">{fruit.color}</span>
+              <span className="market-stock-color">{fruit.color}</span><span className="market-stock-price">🪙 {challenge.unitPrices[fruit.id]} / 件</span>
               <div className="market-quantity-control">
                 <button aria-label={`减少 ${fruit.name}`} disabled={completed || (cart[fruit.id] ?? 0) === 0} onClick={() => setCart((value) => adjustMarketQuantity(value, fruit.id, -1))}>−</button>
                 <output aria-label={`${fruit.name} 数量`}>{cart[fruit.id] ?? 0}</output>
@@ -109,7 +117,8 @@ export function MarketChallenge() {
             </article>
           ))}
         </div>
-        <div className="market-basket-summary"><span>🧺 购物篮</span><strong>{options.reduce((total, fruit) => total + (cart[fruit.id] ?? 0), 0)} 件水果</strong></div>
+        <div className="market-basket-summary"><span>🧺 购物篮 · {options.reduce((total, fruit) => total + (cart[fruit.id] ?? 0), 0)} 件水果</span><strong>预算 {challenge.budget} 金币</strong></div>
+        <div className={remainingBudget < 0 ? "market-budget-panel over-budget" : "market-budget-panel"} aria-live="polite"><span>预计花费 <strong>{cartTotal}</strong> 金币</span><span>{remainingBudget >= 0 ? `还可使用 ${remainingBudget} 金币` : `超出预算 ${Math.abs(remainingBudget)} 金币`}</span></div>
         <div className="market-challenge-feedback" role="status" aria-live="polite" aria-atomic="true"><span>{completed ? "🏆" : "🧭"}</span><p>{feedback}</p></div>
         <div className="market-challenge-actions">
           {completed
@@ -117,7 +126,7 @@ export function MarketChallenge() {
             : <button className="market-check-button" onClick={checkCart}>核对采购单</button>}
         </div>
       </div>
-      <p className="market-challenge-note">挑战重点：听力理解、数字信息、颜色与名词组合。可以反复挑战，不限时，也不会因答错扣金币。</p>
+      <p className="market-challenge-note">挑战重点：听力理解、数量信息与预算规划。每种水果都有单价；数量正确还不够，购物篮总价也必须在预算内。不限时，答错不扣金币。</p>
     </section>
   );
 }

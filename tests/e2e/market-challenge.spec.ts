@@ -38,3 +38,24 @@ test("market challenge gives a second hint without punishment", async ({ page })
   await expect(page.getByText(/小提示：/)).toBeVisible();
   await expect(page.getByLabel("0 枚金币")).toBeVisible();
 });
+
+
+test("market challenge teaches budget planning without penalizing mistakes", async ({ page }) => {
+  await page.goto("/fruit-shop");
+  await expect(page.getByText("预算 12 金币")).toBeVisible();
+  await page.getByRole("button", { name: "增加 apple" }).click();
+  await page.getByRole("button", { name: "增加 apple" }).click();
+  await page.getByRole("button", { name: "增加 apple" }).click();
+  await page.getByRole("button", { name: "增加 banana" }).click();
+  await page.getByRole("button", { name: "增加 banana" }).click();
+  await page.getByRole("button", { name: "增加 banana" }).click();
+  await expect(page.getByText("预计花费 15 金币")).toBeVisible();
+  await expect(page.getByText("超出预算 3 金币")).toBeVisible();
+  await page.getByRole("button", { name: "核对采购单" }).click();
+  await expect(page.getByText(/超过 12 金币预算/)).toBeVisible();
+  await expect(page.getByLabel("0 枚金币")).toBeVisible();
+  await page.getByRole("button", { name: "减少 apple" }).click();
+  await page.getByRole("button", { name: "核对采购单" }).click();
+  await expect(page.getByText(/采购单完成/)).toBeVisible();
+  await expect(page.getByLabel("5 枚金币")).toBeVisible();
+});

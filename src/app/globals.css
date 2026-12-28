@@ -274,11 +274,15 @@ h1 span { font-size: .75em; }
 .market-stock-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
 .market-stock-card { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; padding: 12px 8px; border: 1px solid #e8eddf; border-radius: 15px; background: #fbfcf8; }
 .market-stock-emoji { font-size: 36px; }.market-stock-card strong { color: #42564a; font-size: 13px; }.market-stock-color { color: #89958b; font-size: 10px; text-transform: capitalize; }
+.market-stock-price { color: #98712a; font-size: 10px; font-weight: 900; }
 .market-quantity-control { display: flex; align-items: center; gap: 10px; margin-top: 5px; }
 .market-quantity-control button { width: 30px; height: 30px; border: 0; border-radius: 9px; color: white; background: #568b65; cursor: pointer; font-size: 18px; font-weight: 900; }
 .market-quantity-control button:disabled { color: #a4afa4; background: #e9eee6; cursor: default; }
 .market-quantity-control output { min-width: 18px; color: #3d5945; font-size: 17px; font-weight: 900; text-align: center; }
 .market-basket-summary { display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; padding: 11px 13px; border-radius: 12px; color: #526b55; background: #f2f5e9; font-size: 12px; }
+.market-budget-panel { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 7px; padding: 11px 13px; border: 1px solid #dce9d5; border-radius: 12px; color: #3f704e; background: #f5fbf0; font-size: 12px; font-weight: 800; }
+.market-budget-panel strong { font-size: 16px; }
+.market-budget-panel.over-budget { border-color: #efc7ad; color: #a34c2c; background: #fff4ec; }
 .market-challenge-feedback { display: flex; align-items: center; gap: 10px; min-height: 58px; margin-top: 13px; padding: 10px 12px; border: 1px solid #e7eadb; border-radius: 12px; background: #fffefa; }
 .market-challenge-feedback > span { font-size: 23px; }.market-challenge-feedback p { margin: 0; color: #526457; font-size: 12px; font-weight: 700; line-height: 1.6; }
 .market-challenge-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
