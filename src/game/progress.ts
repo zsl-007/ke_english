@@ -108,9 +108,10 @@ export function recordAttempt(
   event: LearningEvent,
   reward: number,
   rewardType: "order_reward" | "activity_reward" = "order_reward",
+  rewardEligible = true,
 ): PlayerProgress {
   if (progress.learningEvents.some((item) => item.id === event.id)) return progress;
-  if (!Number.isSafeInteger(reward) || reward <= 0) return { ...progress, learningEvents: [...progress.learningEvents, event] };
+  if (!Number.isSafeInteger(reward) || reward <= 0 || !rewardEligible) return { ...progress, learningEvents: [...progress.learningEvents, event] };
 
   const learningEvents = [...progress.learningEvents, event];
   if (!event.correct) return { ...progress, learningEvents };
