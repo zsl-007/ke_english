@@ -234,3 +234,21 @@ h1 span { font-size: .75em; }
   .world-hero-copy { max-width: 100%; }.world-hero-art { right: -12%; opacity: .25; }.world-primary-cta,.world-secondary-cta { min-height: 41px; padding: 8px 11px; font-size: 11px; }
   .world-profile-editor { grid-template-columns: 1fr; }.world-profile-editor input { width: 100%; }.world-save-profile { justify-self: stretch; }
 }
+
+
+/* Dino Valley: a playful 2D prehistoric search scene. */
+.dino-shell .welcome-row { margin-bottom: 12px; }
+.dino-scene { overflow: hidden; padding: 18px; border: 5px solid white; border-radius: 25px; background: linear-gradient(180deg, #dff0d4 0%, #eff3d9 48%, #e8d8ae 100%); box-shadow: 0 8px 25px #53664a12; }
+.dino-landscape { display: flex; align-items: center; justify-content: space-around; min-height: 105px; overflow: hidden; border-radius: 17px; background: linear-gradient(180deg, #c8e8ed, #e8f1d8); font-size: clamp(30px, 6vw, 58px); }
+.dino-request { display: flex; align-items: center; gap: 15px; max-width: 720px; margin: 20px auto; }
+.dino-friend { display: grid; place-items: center; width: 82px; height: 82px; flex: 0 0 auto; border-radius: 26px; background: #d7edc9; font-size: 55px; }
+.dino-request .speech-card { flex: 1; }
+.dino-choices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; max-width: 850px; margin: 0 auto; }
+.dino-choice { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 118px; border: 2px solid #e3ead8; border-radius: 18px; color: #405648; background: #fffefa; box-shadow: 0 4px 0 #d3ddc8; cursor: pointer; font: inherit; }
+.dino-choice span { font-size: 43px; }.dino-choice strong { font-size: 14px; }.dino-choice:disabled { opacity: .7; cursor: default; }
+.dino-feedback { display: flex; align-items: center; gap: 12px; max-width: 850px; min-height: 72px; margin: 18px auto 0; padding: 12px 16px; border: 1px solid #dfe9d7; border-radius: 16px; background: #fffefa; }
+.dino-feedback > span { font-size: 26px; }.dino-feedback p { flex: 1; margin: 0; font-size: 13px; font-weight: 800; }
+.dino-feedback .next-button { min-height: 40px; padding: 8px 13px; border: 0; border-radius: 10px; cursor: pointer; font: inherit; font-size: 11px; font-weight: 900; }
+@media (max-width: 620px) {
+  .dino-scene { padding: 11px; }.dino-landscape { min-height: 75px; }.dino-request { align-items: flex-start; gap: 9px; margin: 14px auto; }.dino-friend { width: 57px; height: 57px; border-radius: 18px; font-size: 38px; }.dino-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }.dino-choice { min-height: 100px; }.dino-choice span { font-size: 36px; }.dino-feedback { align-items: flex-start; flex-wrap: wrap; }.dino-feedback p { min-width: calc(100% - 45px); }.dino-feedback .next-button { margin-left: 38px; }
+}
