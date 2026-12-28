@@ -114,7 +114,7 @@ export function FruitShop() {
       <header className="topbar">
         <Link className="brand" href="/" aria-label="柯背单词首页">
           <span className="brand-mark">K</span>
-          <span>Ke English</span>
+          <span>柯背单词</span>
         </Link>
         <div className="topbar-right">
           <span className="level-pill">🌱 小小店长</span>
@@ -138,7 +138,7 @@ export function FruitShop() {
       </section>
 
       <section className="shop-scene" aria-label="水果商店游戏">
-        <div className="shop-awning"><span>新鲜又快乐</span><strong>水果商店</strong><span>OPEN</span></div>
+        <div className="shop-awning"><span>新鲜又快乐</span><strong>水果商店</strong><span>营业中</span></div>
         <div className="scene-content">
           <div className="customer-area">
             <div className="customer-avatar" aria-hidden="true">🧑🏻‍🌾</div>
