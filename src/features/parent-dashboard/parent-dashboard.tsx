@@ -97,7 +97,7 @@ export function ParentDashboard() {
           <ul className="mastery-list">
             {mastery.map((item) => {
               const fruit = FRUITS.find((entry) => entry.id === item.vocabularyId);
-              return <li key={item.vocabularyId}><span>{fruit?.emoji ?? "📘"} {fruit?.name ?? item.vocabularyId}</span><span>{item.score}% · {item.attempts} practice {item.attempts === 1 ? "event" : "events"}</span></li>;
+              return <li key={item.vocabularyId}><span>{fruit?.emoji ?? "📘"} {fruit?.name ?? item.vocabularyId}</span><span>{item.score}% · {item.attempts} 次练习</span></li>;
             })}
           </ul>
         )}
@@ -112,7 +112,7 @@ export function ParentDashboard() {
         <p>学习记录保存在这台设备的当前浏览器中，不会上传或同步到云端。</p>
         <div className="parent-actions">
           <button className="parent-primary" type="button" onClick={exportData}>导出学习记录（JSON）</button>
-          <button className="parent-danger" type="button" onClick={clearData}>Clear this browser&apos;s progress</button>
+          <button className="parent-danger" type="button" onClick={clearData}>清除此浏览器的学习记录</button>
         </div>
         {notice && <p className="parent-notice" role="status">{notice}</p>}
       </section>
