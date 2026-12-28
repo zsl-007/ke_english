@@ -87,7 +87,7 @@ export function WorldHub() {
 
   const quests = [
     { id: "orders", icon: "🧺", title: "水果店小帮手", detail: "完成 3 笔顾客订单", current: Math.min(progress.completedOrders, 3), total: 3 },
-    { id: "words", icon: "📖", title: "单词收集家", detail: "认识 5 个水果单词", current: Math.min(mastery.length, 5), total: 5 },
+    { id: "words", icon: "📖", title: "单词收集家", detail: "探索 5 个英语单词", current: Math.min(mastery.length, 5), total: 5 },
     { id: "friend", icon: "🐾", title: "结交新伙伴", detail: "领养 1 位冒险伙伴", current: Math.min(progress.ownedPetIds.length, 1), total: 1 },
   ];
   const completedQuests = quests.filter((quest) => quest.current >= quest.total).length;
