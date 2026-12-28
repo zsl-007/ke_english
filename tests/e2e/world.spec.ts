@@ -29,7 +29,7 @@ test("world quests reflect learning and companion progress", async ({ page }) =>
   await page.goto("/");
   await expect(page.getByText("0 / 6 项已完成")).toBeVisible();
   await page.goto("/fruit-shop");
-  await page.getByRole("button", { name: "apple" }).click();
+  await page.getByRole("button", { name: "apple", exact: true }).click();
   await page.goto("/");
   await expect(page.getByText("0 / 6 项已完成")).toBeVisible();
   await expect(page.getByText("1 / 3", { exact: true })).toBeVisible();
