@@ -149,3 +149,6 @@ h1 span { font-size: .75em; }
   .parent-stat strong { font-size: 23px; }
   .mastery-list li { flex-direction: column; gap: 3px; }
 }
+
+/* Keep the next-customer action inside the fruit-choice panel. */
+.next-customer-card { grid-column: 1 / -1; justify-self: center; min-width: min(100%, 220px); }
