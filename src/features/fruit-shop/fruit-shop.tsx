@@ -212,6 +212,7 @@ export function FruitShop() {
       </section>
 
       <footer className="game-footer">
+        <Link href="/" aria-label="返回冒险地图">← 返回冒险地图</Link>
         <span>为好奇的小小探索家而做</span>
         <span>慢慢来，错误也是学习的一部分。💚</span>
         <Link href="/parents">家长中心</Link>

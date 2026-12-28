@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 test("shopper can finish an order and earn coins", async ({ page }) => {
   await page.goto("/fruit-shop");
   await expect(page.getByRole("heading", { name: /阳光水果店/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: "返回冒险地图" })).toHaveAttribute("href", "/");
   await expect(page.getByRole("button", { name: "显示题目" })).toHaveAttribute("aria-pressed", "false");
   await expect(page.locator("#customer-order-caption")).toBeHidden();
   await page.getByRole("button", { name: "显示题目" }).click();
