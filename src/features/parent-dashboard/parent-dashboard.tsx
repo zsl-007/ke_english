@@ -112,7 +112,7 @@ export function ParentDashboard() {
         <p>Progress is stored in this browser on this device. It is not uploaded or synchronized to the cloud.</p>
         <div className="parent-actions">
           <button className="parent-primary" type="button" onClick={exportData}>Export progress (JSON)</button>
-          <button className="parent-danger" type="button" onClick={clearData}>Clear this browser's progress</button>
+          <button className="parent-danger" type="button" onClick={clearData}>Clear this browser&apos;s progress</button>
         </div>
         {notice && <p className="parent-notice" role="status">{notice}</p>}
       </section>
