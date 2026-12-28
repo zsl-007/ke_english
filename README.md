@@ -26,7 +26,8 @@ Open http://localhost:3000.
 
 - / — 奇趣英语岛世界首页：角色、地图、跨地点任务和伙伴收藏。
 - /fruit-shop — 水果镇：听顾客点单、选择水果并经营商店。
-- /dino-valley — 恐龙山谷：听英语请求，帮助恐龙寻找物品。\n- /block-workshop — 方块工坊：听懂颜色和形状指令，选择积木搭建作品。
+- /dino-valley — 恐龙山谷：听英语请求，帮助恐龙寻找物品。
+- /block-workshop — 方块工坊：听懂颜色和形状指令，选择积木搭建作品。
 - /parents — 家长中心：查看学习成长、导出或清除本机数据。
 
 ## Quality checks
