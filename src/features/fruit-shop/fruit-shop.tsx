@@ -143,10 +143,10 @@ export function FruitShop() {
             <div className="customer-avatar" aria-hidden="true">🧑🏻‍🌾</div>
             <div className="speech-card">
               <div className="speech-heading"><span>YOUR CUSTOMER</span><span className="sparkle">✦</span></div>
-              {showCaption && <p className="order-sentence">“{current.sentence}”</p>}
+              <p id="customer-order-caption" className="order-sentence" hidden={!showCaption}>“{current.sentence}”</p>
               <div className="speech-actions">
                 <button className="listen-button" onClick={speakOrder}>🔊 Listen to order</button>
-                <button className="caption-button" onClick={() => setShowCaption((value) => !value)}>
+                <button className="caption-button" aria-pressed={showCaption} aria-controls="customer-order-caption" onClick={() => setShowCaption((value) => !value)}>
                   {showCaption ? "Hide words" : "Show words"}
                 </button>
               </div>
@@ -155,7 +155,7 @@ export function FruitShop() {
 
           <div className="shelf-area">
             <div className="shelf-label">PICK THE RIGHT FRUIT</div>
-            <div className="fruit-grid">
+            <div className="fruit-grid" role="group" aria-label="Choose a fruit">
               {choices.map((fruit) => (
                 <button
                   className="fruit-card"
@@ -204,7 +204,7 @@ export function FruitShop() {
         </div>
       </section>
 
-      <section className="feedback-row" aria-live="polite">
+      <section className="feedback-row" role="status" aria-live="polite" aria-atomic="true">
         <div className="feedback-icon">{order.status === "completed" ? "🎉" : "💛"}</div>
         <p>{message}</p>
         {order.status === "completed" && <button className="next-button" onClick={nextOrder}>Next customer →</button>}
