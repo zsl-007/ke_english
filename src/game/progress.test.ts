@@ -103,6 +103,14 @@ describe("player progress ledger", () => {
     expect(purchasePet(EMPTY_PROGRESS, "dinosaur", -1).status).toBe("invalid_price");
   });
 
+  it("awards non-order activities without inflating the fruit order count", () => {
+    const next = recordAttempt(EMPTY_PROGRESS, { ...event, id: "dino-correct", orderId: "dino-session:egg", correct: true }, 3, "activity_reward");
+    expect(next.coins).toBe(3);
+    expect(next.completedOrders).toBe(0);
+    expect(parseProgress(JSON.stringify(next)).completedOrders).toBe(0);
+    expect(parseProgress(JSON.stringify(next)).coins).toBe(3);
+  });
+
   it("round-trips valid data through JSON", () => {
     const next = recordAttempt(EMPTY_PROGRESS, event, 3);
     expect(parseProgress(JSON.stringify(next))).toEqual(next);
