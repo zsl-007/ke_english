@@ -142,3 +142,13 @@ At the end of every substantial work session:
 - Update README and design docs when user-visible behavior changes.
 - State exactly what is verified versus planned.
 - Never send a formal acceptance invitation while critical CI is failing/pending or core progression, persistence, reward idempotency, accessibility, or mobile flows remain unverified.
+
+
+## Latest verified continuation (2026-12-29)
+
+- Current `main`: `fae79d0a3581832e1ced56892a248992e9bc81d5`.
+- Quality checks: [run 52479561564](https://github.com/zsl-007/ke_english/actions/runs/52479561564) — success (`verify` job).
+- Browser smoke tests: [run 52479561589](https://github.com/zsl-007/ke_english/actions/runs/52479561589) — success (`e2e` job).
+- Verified continuation scope: pet adoption seed persists across navigation; equipped decoration is confirmed visible in the Three.js island scene by E2E; parent export and clear-data decoration assertions are present.
+- The earlier “CI not yet verified” statements above are historical handoff notes and superseded by this latest verification entry.
+- Suitable for user acceptance of this scoped continuation. Do not imply the entire roadmap is finished. Follow-up work includes a committed npm lockfile and `npm ci` migration, broader accessibility/real-device regression, deeper NPC/parrot-post interactions, and further parent reporting.
