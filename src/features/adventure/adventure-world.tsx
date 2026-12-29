@@ -53,7 +53,7 @@ export function AdventureWorld(){
     const canvas=canvasRef.current;if(!canvas)return;
     let renderer:THREE.WebGLRenderer;
     try{renderer=new THREE.WebGLRenderer({canvas,antialias:true});}
-    catch{setSceneError("当前浏览器无法启动 3D 画面，请更新浏览器或开启硬件加速。");return;}
+    catch{queueMicrotask(()=>setSceneError("当前浏览器无法启动 3D 画面，请更新浏览器或开启硬件加速。"));return;}
     renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.shadowMap.enabled=true;
     renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor(0x9bd5ee);
     const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bd5ee);scene.fog=new THREE.Fog(0x9bd5ee,36,80);
