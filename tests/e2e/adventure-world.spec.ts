@@ -40,3 +40,24 @@ test("NPC navigation remains interactive when visiting all friends without reloa
   await expect(page.getByText("水果节准备完成！额外 10 枚庆典金币已领取。")).toBeVisible();
   await expect(page.getByText("🪙 25 金币")).toBeVisible();
 });
+
+test("Pip's lost invitation hunt can be collected, delivered, and restored",async({page})=>{
+  await page.goto("/adventure");
+  await expect(page.getByRole("heading",{name:"🦜 Pip 的失落邀请函"})).toBeVisible();
+  for(const name of ["蓝色邀请函","黄色丝带","红色邮票"]){
+    await page.getByRole("button",{name:new RegExp("寻找 "+name)}).click();
+    await expect(page.getByRole("button",{name:new RegExp("拾取 "+name)})).toBeVisible({timeout:15000});
+    await page.getByRole("button",{name:new RegExp("拾取 "+name)}).click();
+    await expect(page.getByText(/收集物品/)).toBeVisible();
+  }
+  await expect(page.getByText("3/3")).toBeVisible();
+  await page.getByRole("button",{name:"前往 Pip"}).first().click();
+  await expect(page.getByRole("button",{name:"与 Pip 对话 · E"})).toBeVisible({timeout:15000});
+  await page.getByRole("button",{name:"与 Pip 对话 · E"}).click();
+  await page.getByRole("button",{name:"把物品交给 Pip · 领取 8 金币"}).click();
+  await expect(page.getByText("邀请函已经修复并交给 Pip！谢谢你的帮忙。🎉")).toBeVisible();
+  await expect(page.getByText("🪙 8 金币")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("邀请函修复完成！已获得 8 枚金币。")).toBeVisible();
+  await expect(page.getByText("3/3")).toBeVisible();
+});

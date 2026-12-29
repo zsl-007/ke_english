@@ -18,3 +18,17 @@ export function getAdventureCampaignStatus(completedQuestIds: readonly string[])
     complete: completedCount === ADVENTURE_QUESTS.length,
   };
 }
+
+
+export const INVITATION_HUNT_ID = "adventure:pip-lost-invitation";
+export const INVITATION_HUNT_REWARD = 8;
+export const INVITATION_ITEMS = [
+  { id: "blue-envelope", name: "蓝色邀请函", clue: "Find the blue envelope.", clueZh: "找到蓝色的信封。", x: -5, z: -13, color: 0x4d8ed8 },
+  { id: "yellow-ribbon", name: "黄色丝带", clue: "Look for the yellow ribbon.", clueZh: "找一找黄色的丝带。", x: 10, z: 4, color: 0xe9c34f },
+  { id: "red-stamp", name: "红色邮票", clue: "Find the red stamp near the trees.", clueZh: "在树木附近找到红色邮票。", x: -17, z: 7, color: 0xd9675e },
+] as const;
+export function getInvitationHuntStatus(collectedIds: readonly string[]) {
+  const collected = new Set(collectedIds);
+  const count = INVITATION_ITEMS.filter((item) => collected.has(item.id)).length;
+  return { collectedCount: count, total: INVITATION_ITEMS.length, complete: count === INVITATION_ITEMS.length };
+}

@@ -7,3 +7,17 @@ it("tracks the three-part island festival campaign", () => {
   const all = getAdventureCampaignStatus(["pip-greeting", "rex-apple", "mimi-direction", "pip-greeting"]);
   expect(all).toEqual({ completedCount: 3, total: 3, complete: true });
 });
+
+
+import { getInvitationHuntStatus, INVITATION_ITEMS } from "./adventure";
+describe("Pip invitation hunt", () => {
+  it("defines three unique collectible clues with map positions", () => {
+    expect(new Set(INVITATION_ITEMS.map((item) => item.id)).size).toBe(3);
+    expect(INVITATION_ITEMS.every((item) => Number.isFinite(item.x) && Number.isFinite(item.z))).toBe(true);
+  });
+  it("tracks partial, complete, duplicate, and unknown collection IDs safely", () => {
+    expect(getInvitationHuntStatus(["blue-envelope"])).toEqual({ collectedCount: 1, total: 3, complete: false });
+    expect(getInvitationHuntStatus(["blue-envelope", "yellow-ribbon", "red-stamp", "blue-envelope", "unknown"]).complete).toBe(true);
+    expect(getInvitationHuntStatus([]).collectedCount).toBe(0);
+  });
+});
