@@ -325,3 +325,12 @@ h1 span { font-size: .75em; }
 
 
 .adventure-dialog-tools{display:flex;flex-wrap:wrap;gap:8px;margin:9px 0 13px}.adventure-dialog-tools button{min-height:34px;padding:7px 11px;border:1px solid #dce8d4;border-radius:10px;color:#4f7955;background:#f7fbf2;font:inherit;font-size:11px;font-weight:900;cursor:pointer}.adventure-dialog-tools button[aria-pressed=true]{color:white;border-color:#578b62;background:#578b62}
+
+
+.adventure-campaign{max-width:1440px;margin:14px auto 0;padding:18px 20px;border:1px solid #e4e9d8;border-radius:18px;background:linear-gradient(120deg,#fff9e8,#f5f9ee)}
+.adventure-campaign-heading{display:flex;align-items:center;justify-content:space-between;gap:15px}.adventure-campaign-heading h2{margin:0;color:#3d6248;font-size:18px}.adventure-campaign-heading p:not(.adventure-kicker){max-width:680px;margin:6px 0 0;color:#7b897d;font-size:11px;line-height:1.6}
+.adventure-campaign-count{display:flex;min-width:74px;flex-direction:column;align-items:center;padding:9px 12px;border-radius:13px;color:#49754f;background:#e6f1df}.adventure-campaign-count strong{font-size:22px}.adventure-campaign-count span{font-size:9px;font-weight:900}
+.adventure-campaign-track{height:8px;margin:14px 0 12px;overflow:hidden;border-radius:999px;background:#e6eadf}.adventure-campaign-track span{display:block;height:100%;border-radius:inherit;background:#70a96e;transition:width .25s ease}
+.adventure-campaign-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.adventure-campaign-step{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:3px 9px;min-height:62px;padding:9px 12px;border:1px solid #e1e8d8;border-radius:13px;color:#536b56;background:#fffefa;text-align:left;cursor:pointer}.adventure-campaign-step>span{grid-row:span 2;font-size:25px}.adventure-campaign-step b{font-size:11px}.adventure-campaign-step small{color:#89958a;font-size:9px}.adventure-campaign-step.completed{border-color:#b9d6ad;background:#f4faef}.adventure-campaign-step.completed small{color:#478050;font-weight:900}
+.adventure-campaign-complete{margin:12px 0 0;padding:10px 12px;border-radius:11px;color:#3f7549;background:#e7f5e4;font-size:11px;font-weight:900}
+@media(max-width:720px){.adventure-campaign{padding:14px 12px}.adventure-campaign-heading h2{font-size:16px}.adventure-campaign-steps{gap:6px}.adventure-campaign-step{grid-template-columns:1fr;justify-items:start;gap:3px;padding:8px}.adventure-campaign-step>span{grid-row:auto;font-size:22px}.adventure-campaign-step small{font-size:8px}}
