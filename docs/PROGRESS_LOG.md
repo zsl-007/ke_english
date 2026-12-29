@@ -1,5 +1,14 @@
 # Development Progress Log
 
+## 2026-12-29 — Fix companion E2E fixture and verify 3D decoration rendering
+
+- Diagnosed the latest Browser smoke failure on `917927963f87372a22894e09fa3eece82e5763ac`: both desktop and Pixel 5 failed only in the pet-adoption flow. `page.addInitScript` re-seeded the original 23-coin wallet on every full navigation, overwriting the purchase ledger before `/adventure` loaded. The test now seeds only when no progress record exists, preserving the 20-coin post-purchase state across navigation.
+- Added a scene-level getter for the currently visible market-decoration group and an E2E assertion that an equipped morning-shift awning is actually visible in the Three.js scene (not merely shown in the HTML status label).
+- Parent dashboard E2E coverage for decoration export (owned + equipped IDs) and clearing (equipped storage key removed, wallet reset) is present.
+- Commits: `ab90d9035e5f21ce8b912d9dcdbaa767f405aa16` (stable wallet seed across navigation), `9b6bf878ef3bdbb1242dd26e9860439482d93555` (scene visibility test hook), `65937293939bd9a2a11fd75563f27164eece4f96` (3D decoration E2E).
+- Verification: Quality checks passed on preceding SHA `917927963f87372a22894e09fa3eece82e5763ac` (run `52477640882`). Browser smoke on that SHA failed with 64 passed / 2 skipped / 2 failed; both failures were the same stale E2E fixture reset described above. CI for the three follow-up commits is pending and must be checked on the latest resulting main SHA before acceptance.
+- Remaining: verify exact latest Quality + Browser runs; fix any real failures without weakening assertions. Then perform final product/UX review, with particular attention to parent data reset, 3D decoration visibility, and mobile touch navigation.
+
 ## 2026-12-29 — Decoration feature CI verification and catalog integrity
 
 - Latest feature head `3c4287c366fe02e4b3e4e8fbdf2db8a8ef222638`: Quality run `52471716445` passed all steps (production dependency audit, lint, typecheck, unit tests, production build).
