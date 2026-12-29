@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import * as THREE from "three";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { COMPANIONS } from "@/content/companions";
 import { ADVENTURE_QUESTS, isAdventureAnswerCorrect, type AdventureQuest } from "@/game/adventure";
 import { getProgressSnapshot, getServerProgressSnapshot, recordAttempt, saveProgress, subscribeProgress } from "@/game/progress";
@@ -10,6 +11,12 @@ const NPCS = [
   { id:"pip", name:"Pip", emoji:"🦜", color:0x28a77a, x:-8, z:-5, quest:ADVENTURE_QUESTS[0] },
   { id:"rex", name:"Rex", emoji:"🦕", color:0x78a65d, x:8, z:-8, quest:ADVENTURE_QUESTS[1] },
   { id:"mimi", name:"Mimi", emoji:"🐰", color:0xe6a6b2, x:2, z:10, quest:ADVENTURE_QUESTS[2] },
+];
+const LOCATIONS = [
+  { id:"fruit-shop", name:"水果镇", emoji:"🍎", path:"/fruit-shop", x:-14, z:-8, color:0xf1bd76 },
+  { id:"dino-valley", name:"恐龙山谷", emoji:"🦕", path:"/dino-valley", x:14, z:-9, color:0xd98f82 },
+  { id:"block-workshop", name:"方块工坊", emoji:"🧱", path:"/block-workshop", x:13, z:18, color:0x92b7d7 },
+  { id:"parrot-post", name:"鹦鹉邮局", emoji:"🦜", path:"/parrot-post", x:-13, z:18, color:0xe9d98e },
 ];
 function labelSprite(text:string) {
   const c=document.createElement("canvas"); c.width=384; c.height=96;
@@ -24,6 +31,7 @@ function tree(scene:THREE.Scene,x:number,z:number,s=1){
   const crown=new THREE.Mesh(new THREE.SphereGeometry(.9*s,12,10),new THREE.MeshStandardMaterial({color:0x55a66a}));
   crown.position.set(x,1.5*s,z);crown.castShadow=true;scene.add(crown);
 }
+function portalMesh(spec:typeof LOCATIONS[number]){const g=new THREE.Group();g.position.set(spec.x,.2,spec.z);const pad=new THREE.Mesh(new THREE.CircleGeometry(1.35,32),new THREE.MeshStandardMaterial({color:spec.color,roughness:.8}));pad.rotation.x=-Math.PI/2;pad.position.y=.02;g.add(pad);const ring=new THREE.Mesh(new THREE.TorusGeometry(.9,.13,10,28),new THREE.MeshStandardMaterial({color:0xffe9a8,emissive:0x5d4311}));ring.position.y=1.35;ring.castShadow=true;g.add(ring);const inner=new THREE.Mesh(new THREE.CircleGeometry(.76,28),new THREE.MeshBasicMaterial({color:spec.color,transparent:true,opacity:.28,side:THREE.DoubleSide}));inner.position.set(0,1.35,0);g.add(inner);const label=labelSprite(spec.name);label.position.y=2.65;g.add(label);g.userData.locationId=spec.id;return g;}
 function npcMesh(spec:typeof NPCS[number]){
   const g=new THREE.Group();g.position.set(spec.x,.2,spec.z);
   const body=new THREE.Mesh(new THREE.CapsuleGeometry(.43,.65,4,8),new THREE.MeshStandardMaterial({color:spec.color}));
@@ -35,12 +43,15 @@ function npcMesh(spec:typeof NPCS[number]){
   const label=labelSprite(spec.name);label.position.y=3.15;g.add(label);g.userData.npcId=spec.id;return g;
 }
 export function AdventureWorld(){
+  const router=useRouter();
   const canvasRef=useRef<HTMLCanvasElement>(null);
   const keys=useRef(new Set<string>());
   const joystick=useRef({x:0,y:0});
   const nearbyRef=useRef<string|null>(null);
+  const nearbyLocationRef=useRef<string|null>(null);
   const targetRef=useRef<THREE.Vector3|null>(null);
   const [nearby,setNearby]=useState<string|null>(null);
+  const [nearbyLocation,setNearbyLocation]=useState<string|null>(null);
   const [quest,setQuest]=useState<AdventureQuest|null>(null);
   const [feedback,setFeedback]=useState("");
   const [attempts,setAttempts]=useState(0);
@@ -68,15 +79,16 @@ export function AdventureWorld(){
     const houses=[[-14,-12,0xf1bd76],[14,-13,0xd98f82],[13,14,0x92b7d7],[-13,13,0xe9d98e]] as number[][];
     for(const [x,z,color] of houses){const b=new THREE.Mesh(new THREE.BoxGeometry(3.5,2.4,2.8),new THREE.MeshStandardMaterial({color}));b.position.set(x,1.2,z);b.castShadow=true;scene.add(b);const r=new THREE.Mesh(new THREE.ConeGeometry(2.3,1.4,4),new THREE.MeshStandardMaterial({color:0x9d6249}));r.rotation.y=Math.PI/4;r.position.set(x,3,z);r.castShadow=true;scene.add(r);}
     const npcGroups=NPCS.map(n=>{const g=npcMesh(n);scene.add(g);return g;});
+    const portalGroups=LOCATIONS.map(location=>{const g=portalMesh(location);scene.add(g);return g;});
     const player=new THREE.Group();
     const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.45,.8,5,10),new THREE.MeshStandardMaterial({color:0x547fc7}));torso.position.y=.9;torso.castShadow=true;player.add(torso);
     const head=new THREE.Mesh(new THREE.SphereGeometry(.46,14,12),new THREE.MeshStandardMaterial({color:0xf2c99f}));head.position.y=1.9;player.add(head);
     const pack=new THREE.Mesh(new THREE.BoxGeometry(.55,.65,.25),new THREE.MeshStandardMaterial({color:0xe9a84e}));pack.position.set(0,1,-.42);player.add(pack);player.position.set(0,.2,1.5);scene.add(player);
     const pet=new THREE.Group();const petBall=new THREE.Mesh(new THREE.SphereGeometry(.42,12,10),new THREE.MeshStandardMaterial({color:0x83b96c}));petBall.position.y=.4;pet.add(petBall);const petHead=new THREE.Mesh(new THREE.SphereGeometry(.3,12,10),new THREE.MeshStandardMaterial({color:0xf0d1a8}));petHead.position.set(0,.8,.2);pet.add(petHead);pet.visible=false;scene.add(pet);
     const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
-    const onPointer=(e:PointerEvent)=>{const r=canvas.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1));ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(npcGroups,true)[0];if(hit){let o:THREE.Object3D|null=hit.object;while(o&&!o.userData.npcId)o=o.parent;const n=NPCS.find(v=>v.id===o?.userData.npcId);if(n)targetRef.current=new THREE.Vector3(n.x,.2,n.z);}else{const floor=ray.intersectObject(grass)[0];if(floor&&floor.point.length()<29)targetRef.current=floor.point.clone();}};
+    const onPointer=(e:PointerEvent)=>{const r=canvas.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1));ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects([...npcGroups,...portalGroups],true)[0];if(hit){let o:THREE.Object3D|null=hit.object;while(o&&!o.userData.npcId&&!o.userData.locationId)o=o.parent;const n=NPCS.find(v=>v.id===o?.userData.npcId);const location=LOCATIONS.find(v=>v.id===o?.userData.locationId);if(n)targetRef.current=new THREE.Vector3(n.x,.2,n.z);else if(location)targetRef.current=new THREE.Vector3(location.x,.2,location.z);}else{const floor=ray.intersectObject(grass)[0];if(floor&&floor.point.length()<29)targetRef.current=floor.point.clone();}};
     canvas.addEventListener("pointerdown",onPointer);
-    const onMove=(e:Event)=>{const id=(e as CustomEvent<string>).detail;const n=NPCS.find(v=>v.id===id);if(n)targetRef.current=new THREE.Vector3(n.x,.2,n.z);};
+    const onMove=(e:Event)=>{const id=(e as CustomEvent<string>).detail;const n=NPCS.find(v=>v.id===id);const location=LOCATIONS.find(v=>v.id===id);if(n)targetRef.current=new THREE.Vector3(n.x,.2,n.z);else if(location)targetRef.current=new THREE.Vector3(location.x,.2,location.z);};
     window.addEventListener("ke-adventure-move-to",onMove);
     const resize=()=>{const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);};
     const observer=new ResizeObserver(resize);observer.observe(canvas);resize();
@@ -90,10 +102,12 @@ export function AdventureWorld(){
       torso.position.y=.9+(mag>.08?Math.abs(Math.sin(t*.012))*.12:0);
       const close=NPCS.map(n=>({id:n.id,d:Math.hypot(player.position.x-n.x,player.position.z-n.z)})).sort((a,b)=>a.d-b.d)[0];
       const id=close&&close.d<3.8?close.id:null;if(id!==nearbyRef.current){nearbyRef.current=id;setNearby(id);}
+      const closeLocation=LOCATIONS.map(location=>({id:location.id,d:Math.hypot(player.position.x-location.x,player.position.z-location.z)})).sort((a,b)=>a.d-b.d)[0];
+      const locationId=closeLocation&&closeLocation.d<3.8?closeLocation.id:null;if(locationId!==nearbyLocationRef.current){nearbyLocationRef.current=locationId;setNearbyLocation(locationId);}
       pet.position.lerp(new THREE.Vector3(player.position.x-1.1,.2,player.position.z+.9),Math.min(1,dt*5));
       camera.position.lerp(new THREE.Vector3(player.position.x,10.5,player.position.z+14),Math.min(1,dt*3));camera.lookAt(player.position.x,.5,player.position.z);renderer.render(scene,camera);
     };raf=requestAnimationFrame(animate);
-    const down=(e:KeyboardEvent)=>{const key=e.key.toLowerCase();if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(key)){keys.current.add(key);e.preventDefault();}if(key==="e"&&nearbyRef.current)window.dispatchEvent(new CustomEvent("ke-adventure-interact",{detail:nearbyRef.current}));};
+    const down=(e:KeyboardEvent)=>{const key=e.key.toLowerCase();if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(key)){keys.current.add(key);e.preventDefault();}if(key==="e"&&nearbyRef.current)window.dispatchEvent(new CustomEvent("ke-adventure-interact",{detail:nearbyRef.current}));else if(key==="e"&&nearbyLocationRef.current)window.dispatchEvent(new CustomEvent("ke-adventure-enter",{detail:nearbyLocationRef.current}));};
     const up=(e:KeyboardEvent)=>keys.current.delete(e.key.toLowerCase());const blur=()=>keys.current.clear();
     window.addEventListener("keydown",down);window.addEventListener("keyup",up);window.addEventListener("blur",blur);
     (canvas as HTMLCanvasElement & {setPetVisible?:(v:boolean)=>void}).setPetVisible=(v)=>{pet.visible=v;};
@@ -101,6 +115,7 @@ export function AdventureWorld(){
   },[]);
   useEffect(()=>{const canvas=canvasRef.current as (HTMLCanvasElement & {setPetVisible?:(v:boolean)=>void})|null;canvas?.setPetVisible?.(Boolean(petId));},[petId]);
   useEffect(()=>{const listener=(event:Event)=>{const id=(event as CustomEvent<string>).detail;const n=NPCS.find(v=>v.id===id);if(n){setQuest(n.quest);setFeedback("");setAttempts(0);setHint(false);}};window.addEventListener("ke-adventure-interact",listener);return()=>window.removeEventListener("ke-adventure-interact",listener);},[]);
+  useEffect(()=>{const listener=(event:Event)=>{const id=(event as CustomEvent<string>).detail;const location=LOCATIONS.find(v=>v.id===id);if(location)router.push(location.path);};window.addEventListener("ke-adventure-enter",listener);return()=>window.removeEventListener("ke-adventure-enter",listener);},[router]);
   function openQuest(q:AdventureQuest){setQuest(q);setFeedback("");setAttempts(0);setHint(false);}
   function answer(value:string){if(!quest)return;const correct=isAdventureAnswerCorrect(quest,value),n=attempts+1;const event={id:`adventure:${quest.id}:attempt:${n}`,orderId:`adventure:${quest.id}`,vocabularyId:quest.vocabularyId,selectedVocabularyId:correct?quest.vocabularyId:`${quest.vocabularyId}:incorrect`,correct,attemptNumber:n,hintLevel:hint?1:0,createdAt:new Date().toISOString()};saveProgress(recordAttempt(getProgressSnapshot(),event,quest.reward,"activity_reward",correct));setAttempts(n);setFeedback(correct?`任务完成！帮助了 ${quest.npcName}，获得 ${quest.reward} 金币！`:"再试一次吧！答错不会扣金币，可以看看提示。");}
   function done(id:string){return progress.walletTransactions.some(t=>t.type==="activity_reward"&&t.referenceId===`adventure:${id}`);}
@@ -112,11 +127,11 @@ export function AdventureWorld(){
       <div className="adventure-scene-title">🏝️ <span><b>阳光中央岛</b><small>探索 · 交朋友 · 学英语</small></span></div>
       <div className="adventure-npc-shortcuts">{NPCS.map(n=><button key={n.id} onClick={()=>window.dispatchEvent(new CustomEvent("ke-adventure-move-to",{detail:n.id}))}>前往 {n.name} {n.emoji}</button>)}</div>
       <div className="adventure-joystick" role="group" aria-label="移动摇杆" onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);const r=e.currentTarget.getBoundingClientRect();joystick.current={x:Math.max(-1,Math.min(1,(e.clientX-r.left-r.width/2)/(r.width*.34))),y:Math.max(-1,Math.min(1,(e.clientY-r.top-r.height/2)/(r.height*.34)))}}} onPointerMove={e=>{if(e.buttons){const r=e.currentTarget.getBoundingClientRect();joystick.current={x:Math.max(-1,Math.min(1,(e.clientX-r.left-r.width/2)/(r.width*.34))),y:Math.max(-1,Math.min(1,(e.clientY-r.top-r.height/2)/(r.height*.34)))}}}} onPointerUp={()=>joystick.current={x:0,y:0}} onPointerCancel={()=>joystick.current={x:0,y:0}}><span>移动</span><i>✥</i></div>
-      {nearby&&<button className="adventure-interact" onClick={()=>{const n=NPCS.find(v=>v.id===nearby);if(n)openQuest(n.quest)}}>与 {NPCS.find(v=>v.id===nearby)?.name} 对话 · E</button>}
+      {nearby&&<button className="adventure-interact" onClick={()=>{const n=NPCS.find(v=>v.id===nearby);if(n)openQuest(n.quest)}}>与 {NPCS.find(v=>v.id===nearby)?.name} 对话 · E</button>}{nearbyLocation&&<button className="adventure-enter-location" onClick={()=>{const location=LOCATIONS.find(v=>v.id===nearbyLocation);if(location)router.push(location.path)}}>进入 {LOCATIONS.find(v=>v.id===nearbyLocation)?.name} · E</button>}
       <div className="adventure-minimap"><span>🧑‍🚀 你</span><span>🦜 Pip</span><span>🦕 Rex</span><span>🐰 Mimi</span></div>
     </section>
     <section className="adventure-bottom"><div className="adventure-pet-panel"><p className="adventure-kicker">TRAVEL COMPANION</p><h2>我的跟随伙伴</h2><p>{selectedPet?selectedPet.name+" 正在身边陪你探索。":"选择已经领养的伙伴，让它陪你一起冒险。"}</p><select aria-label="选择跟随宠物" value={petId} onChange={e=>setPetId(e.target.value)}><option value="">暂不携带伙伴</option>{COMPANIONS.filter(p=>progress.ownedPetIds.includes(p.id)).map(p=><option key={p.id} value={p.id}>{p.emoji} {p.name}</option>)}</select>{progress.ownedPetIds.length===0&&<Link href="/#companions">去伙伴收藏册领养 →</Link>}</div>
-      <div className="adventure-task-panel"><p className="adventure-kicker">ISLAND FRIENDS</p><h2>岛上的朋友</h2><div className="adventure-npc-list">{NPCS.map(n=><div key={n.id}><span>{n.emoji}</span><b>{n.name}</b><small>{done(n.quest.id)?"任务已完成":"有新任务"}</small><button onClick={()=>window.dispatchEvent(new CustomEvent("ke-adventure-move-to",{detail:n.id}))}>前往</button></div>)}</div></div>
+      <div className="adventure-task-panel"><p className="adventure-kicker">ISLAND FRIENDS</p><h2>岛上的朋友</h2><div className="adventure-npc-list">{NPCS.map(n=><div key={n.id}><span>{n.emoji}</span><b>{n.name}</b><small>{done(n.quest.id)?"任务已完成":"有新任务"}</small><button onClick={()=>window.dispatchEvent(new CustomEvent("ke-adventure-move-to",{detail:n.id}))}>前往</button></div>)}</div><p className="adventure-kicker adventure-location-kicker">EXPLORE LOCATIONS</p><h2>岛上地点</h2><div className="adventure-location-list">{LOCATIONS.map(location=><button key={location.id} onClick={()=>window.dispatchEvent(new CustomEvent("ke-adventure-move-to",{detail:location.id}))}>{location.emoji} 前往 {location.name}</button>)}</div></div>
     </section>
     {quest&&<div className="adventure-dialog-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setQuest(null)}}><section className="adventure-dialog" role="dialog" aria-modal="true" aria-labelledby="adventure-dialog-title"><button className="adventure-dialog-close" aria-label="关闭对话" onClick={()=>setQuest(null)}>×</button><div className="adventure-dialog-npc">{NPCS.find(n=>n.id===quest.npcId)?.emoji}</div><p className="adventure-kicker">NPC 对话任务</p><h2 id="adventure-dialog-title">{quest.npcName} 的小请求</h2><p className="adventure-english-line">{quest.greeting}</p>
       {done(quest.id)?<div className="adventure-feedback success" role="status">{feedback.startsWith("任务完成")?feedback:"这个任务已经完成啦！感谢你的帮助。🎉"}</div>:<><p className="adventure-question">{quest.prompt}</p><div className="adventure-answer-list">{quest.choices.map(c=><button key={c} onClick={()=>answer(c)}>{c}</button>)}</div><button className="adventure-hint-button" onClick={()=>setHint(true)}>给我一点提示</button>{hint&&<p className="adventure-hint">{quest.hint}</p>}{feedback&&<div className={feedback.startsWith("任务完成")?"adventure-feedback success":"adventure-feedback"} role="status">{feedback}</div>}</>}
