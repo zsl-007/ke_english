@@ -85,6 +85,13 @@ Playwright intentionally starts a production build and `next start`, not `next d
 
 Current CI status must always be checked on GitHub Actions for the exact latest `main` SHA. Do not infer success from a prior commit. Do not push another commit while the required runs for the current SHA are still executing unless fixing a known failure is necessary.
 
+### Latest verification update (2026-12-29)
+
+- Commit `458c7a165bdc72a3d24e0a32a800c84eab4ffb0a`: Browser run `52468083762` and Quality run `52468083813` both passed. The continuous NPC navigation browser flow now explicitly waits for each dialog to close after answering, fixing the previously observed desktop timeout without weakening assertions.
+- Commit `705937d0ff168795d3b1c765277fc8f53b01a594` extends the full morning market shift test to revisit Fruit Shop after reload and recheck the 23-coin balance and exactly one shift bonus. Its CI is pending; verify before claiming this additional assertion passed.
+- The full market-shift test runs in desktop Chromium and Pixel 5 mobile emulation. It completes three orders with reloads between them, validates transaction references and the 8-coin bonus, then revisits the shop.
+- Decoration IDs are still metadata only. Unsupported decoration-unlock copy was removed in `e11606a177b0f1e548787b06742b941764c6c7e0`; do not advertise an inventory/equip feature until implemented.
+
 ## Current in-flight work (2026-12-29)
 
 Fruit-town continuous business shifts:
