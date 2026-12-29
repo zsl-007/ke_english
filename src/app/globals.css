@@ -322,3 +322,6 @@ h1 span { font-size: .75em; }
 
 .adventure-location-kicker{margin-top:16px}.adventure-location-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:8px}.adventure-location-list button{min-height:38px;padding:7px 8px;border:1px solid #dce8d6;border-radius:10px;color:#4d6b50;background:#f8fbf3;font:inherit;font-size:10px;font-weight:900;cursor:pointer}.adventure-location-list button:hover{border-color:#91b68a;background:#eef6e8}.adventure-enter-location{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);padding:12px 18px;border:0;border-radius:999px;color:white;background:#477caa;box-shadow:0 4px 0 #315e86;cursor:pointer;font:inherit;font-size:12px;font-weight:900;white-space:nowrap}
 @media(max-width:720px){.adventure-location-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.adventure-location-list button{font-size:10px}}
+
+
+.adventure-dialog-tools{display:flex;flex-wrap:wrap;gap:8px;margin:9px 0 13px}.adventure-dialog-tools button{min-height:34px;padding:7px 11px;border:1px solid #dce8d4;border-radius:10px;color:#4f7955;background:#f7fbf2;font:inherit;font-size:11px;font-weight:900;cursor:pointer}.adventure-dialog-tools button[aria-pressed=true]{color:white;border-color:#578b62;background:#578b62}
