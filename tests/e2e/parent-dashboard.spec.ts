@@ -68,7 +68,7 @@ test("parent export includes market decoration ownership and equipped state", as
   await page.goto("/parents");
   await page.getByLabel("3 + 4 等于多少？").fill("7");
   await page.getByRole("button", { name: "进入家长中心" }).click();
-  await expect(page.getByText("晨光遮阳棚", { exact: false })).toBeVisible();
+  await expect(page.locator(".parent-note").filter({ hasText: "当前装备：晨光遮阳棚" })).toBeVisible();
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "导出学习记录（JSON）" }).click();
   const download = await downloadPromise;
