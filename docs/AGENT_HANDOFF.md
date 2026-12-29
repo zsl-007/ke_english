@@ -152,3 +152,11 @@ At the end of every substantial work session:
 - Verified continuation scope: pet adoption seed persists across navigation; equipped decoration is confirmed visible in the Three.js island scene by E2E; parent export and clear-data decoration assertions are present.
 - The earlier “CI not yet verified” statements above are historical handoff notes and superseded by this latest verification entry.
 - Suitable for user acceptance of this scoped continuation. Do not imply the entire roadmap is finished. Follow-up work includes a committed npm lockfile and `npm ci` migration, broader accessibility/real-device regression, deeper NPC/parrot-post interactions, and further parent reporting.
+
+
+## Current diagnostic focus — Three.js browser startup (2026-12-29)
+
+- The user’s Edge browser reports hardware-accelerated WebGL in `about:gpu`; a page-console probe successfully creates a WebGL 2.0 context. This narrows the investigation but does not prove that the application’s Three.js renderer and scene initialize successfully.
+- Do not use the Vite-only `/node_modules/.vite/deps/three.js` URL in this Next.js project; its 404 is unrelated to WebGL support.
+- Commit `a11c280a948ae34dca8c70213767a39d98ce419e` improves `src/features/adventure/adventure-world.tsx`: logs and displays the actual WebGLRenderer construction exception, and reports WebGL context-lost/restored events. CI verification is pending.
+- Next: obtain the exact initialization exception from the user after they pull this commit. Diagnose from that error before changing GPU compatibility or rendering code. Do not state that hardware acceleration is disabled.
