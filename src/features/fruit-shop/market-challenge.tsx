@@ -123,7 +123,7 @@ export function MarketChallenge() {
       </div>
       <div className="market-mission-card">
         <div className="market-mission-top"><span>{challenge.chapter}</span><span>🪙 完成奖励 {REWARD}</span></div>
-        <div className="market-shift-progress" aria-label={`${currentShift.title}进度`}><strong>{currentShift.title}</strong><span>{currentShift.description}</span><span>今日订单 {shiftProgress.completedCount}/{shiftProgress.totalOrders} · 完成营业日额外奖励 {currentShift.bonusCoins} 金币与专属装饰</span></div>
+        <div className="market-shift-progress" aria-label={`${currentShift.title}进度`}><strong>{currentShift.title}</strong><span>{currentShift.description}</span><span>今日订单 {shiftProgress.completedCount}/{shiftProgress.totalOrders} · 完成营业日额外奖励 {currentShift.bonusCoins} 金币</span></div>
         <p className="market-scene-copy">{challenge.scene}</p>
         <div className="market-order-actions">
           <button className="listen-button" onClick={speakOrder}>🔊 听采购单</button>
