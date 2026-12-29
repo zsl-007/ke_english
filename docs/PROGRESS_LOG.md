@@ -1,5 +1,33 @@
 # Development Progress Log
 
+## 2026-12-29 — Decoration collection and equip feature
+
+### Verified baseline before this work
+
+- Commit `fad3f9289fe3b55008df1e20e65c95290d57bd28`: Quality checks run `52470379863` passed (dependency audit, lint, typecheck, unit tests, production build); Browser smoke tests run `52470379864` passed (desktop Chromium and Pixel 5 mobile).
+- The corrected market-shift revisit assertions are now green on that exact head.
+
+### Implemented in this iteration
+
+- `2b796be87c9ed3ff2c6810a90aa18aa9c8a6ada3` — add `src/game/decorations.ts`. Decoration ownership is derived from the existing one-time `market-shift:<shift-id>` wallet ledger entries, so rewards cannot be duplicated by a second inventory counter. The equipped decoration is stored separately under `ke-english.equipped-decoration.v1`.
+- `1231a07f27bd706d19288bff323207eb0c9d2066` — add the decoration collection to the world hub, with locked/owned/equipped states and equip controls.
+- `ada2401771cd8ab06ca28ab5464af3bc885ebd5f` — include owned/equipped decorations in parent export and dashboard; clearing local progress also clears the equipped decoration.
+- `4bf526d523d62190ebe322ed1abbb9a82bb36f2a` — add responsive decoration collection styling.
+- `ffbdfe65837f7cadda03884ad7876a57f5507aad` — add unit tests for shift-ledger unlocks, restoration, and unrelated-reward isolation.
+- `c285e6369f9b67a04881b24a8f26e3d7699c693f` — extend full-shift E2E to verify one decoration unlocks, can be equipped, and remains equipped after reload.
+
+### Verification status
+
+- The decoration implementation and its expanded tests have been committed, but the latest-head Quality and Browser workflows have not yet completed. Do not claim this feature is verified until both are green.
+- The feature is local-browser only, consistent with the rest of progress storage. It does not synchronize across devices.
+
+### Remaining work
+
+1. Verify both workflows for the latest head, fix failures without weakening assertions.
+2. Add/verify parent export and clear-data coverage for decoration state.
+3. Generate and commit a reproducible npm lockfile, then switch CI from `npm install` to `npm ci` only after validating the lockfile with Node 22.
+4. Continue final desktop/mobile and accessibility regression checks before formal acceptance.
+
 ## 2026-12-29 — Market revisit assertion correction
 
 ### Browser CI diagnosis
