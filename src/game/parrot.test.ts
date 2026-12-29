@@ -16,6 +16,7 @@ describe("Parrot Post", () => {
     const choices = parrotChoices(PARROT_MESSAGES[0], PARROT_MESSAGES, 0);
     expect(choices).toHaveLength(4);
     expect(new Set(choices.map((item) => item.id)).size).toBe(4);
+    expect(new Set(choices.map((item) => item.vocabularyId)).size).toBe(4);
     expect(choices.some((item) => item.id === "greet")).toBe(true);
   });
 });
