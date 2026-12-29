@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { FRUITS } from "@/content/fruits";
 import { MARKET_CHALLENGES } from "@/content/market-challenges";
-import { adjustMarketQuantity, getMarketCartTotal, getMarketExpectedTotal, getMarketChangeChoices, getMarketChangeDue, isMarketCartCorrect, marketChangeIsCorrect, marketItemIsCorrect, type MarketCart } from "@/game/market-challenge";
+import { adjustMarketQuantity, getMarketCartTotal, getMarketExpectedTotal, getMarketChangeChoices, isMarketCartCorrect, marketChangeIsCorrect, marketItemIsCorrect, type MarketCart } from "@/game/market-challenge";
 import { awardActivityReward, getProgressSnapshot, getServerProgressSnapshot, recordAttempt, saveProgress, subscribeProgress } from "@/game/progress";
 import { getCompletedMarketOrderIds, getMarketShiftByChallenge, getMarketShiftProgress, MARKET_SHIFTS } from "@/game/market-shift";
 
