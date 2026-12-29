@@ -92,6 +92,14 @@ Current CI status must always be checked on GitHub Actions for the exact latest 
 - The continuous NPC navigation flow passed on the preceding verified feature head; the test waits for each dialog to close before navigating to the next NPC.
 - Decoration ownership derives from the market-shift reward ledger. Parent export includes the collection and equipped ID; clearing local progress clears the equipped ID. Parent export/clear decoration-specific browser assertions remain to be added.
 
+## Latest continuation (2026-12-29)
+
+- The equipped-decoration scene mesh was already implemented in the Three.js island; the continuation added an E2E-visible scene-state probe and a browser test proving the equipped mesh group becomes visible.
+- Fixed the latest Browser CI regression: the pet-adoption test's `addInitScript` was reapplying the original wallet seed on every navigation. It now seeds only an empty browser, so the purchased pet and reduced balance persist when navigating to `/adventure`.
+- Parent dashboard export and clear-data E2E assertions for decoration ownership/equipment are present.
+- Follow-up commits: `ab90d9035e5f21ce8b912d9dcdbaa767f405aa16`, `9b6bf878ef3bdbb1242dd26e9860439482d93555`, `65937293939bd9a2a11fd75563f27164eece4f96`.
+- CI for the latest follow-up head is not yet verified. Do not invite acceptance until both workflows pass on the exact latest `main` SHA.
+
 ## Current in-flight work (2026-12-29)
 
 Fruit-town continuous business shifts:
