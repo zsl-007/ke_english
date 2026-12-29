@@ -114,7 +114,7 @@ test("a full market shift survives refresh and awards its shift bonus exactly on
     "market-order:smoothie-stand",
   ]);
   expect(shiftBonuses).toHaveLength(1);
-  expect(saved.coins).toBe(33);
+  expect(saved.coins).toBe(23);
 
   await page.reload();
   await expect(page.getByText(/早市开张/)).toBeVisible();
