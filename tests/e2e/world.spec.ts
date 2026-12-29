@@ -57,8 +57,12 @@ test("player can adopt a pet with coins and choose it as a 3D travel companion",
   expect(saved.coins).toBe(20);
   expect(saved.ownedPetIds).toContain("rabbit");
   expect(saved.walletTransactions.filter((item: { type: string; referenceId: string }) => item.type === "pet_purchase" && item.referenceId === "rabbit")).toHaveLength(1);
-  await page.goto("/adventure");
-  await expect(page.getByText("🪙 20 金币")).toBeVisible();
+  const browserErrors: string[] = [];
+  page.on("pageerror", (error) => browserErrors.push(error.message));
+  const adventureResponse = await page.goto("/adventure");
+  await expect(page.getByRole("heading", { name: "奇趣英语岛 · 3D 冒险" })).toBeVisible();
+  const wallet = page.getByText("🪙 20 金币");
+  await expect(wallet, `Adventure response: ${adventureResponse?.status()}; body: ${(await page.locator("body").innerText()).slice(0, 1800)}; browser errors: ${browserErrors.join(" | ")}; stored progress: ${await page.evaluate(() => localStorage.getItem("ke-english.progress.v1"))}`).toBeVisible();
   await expect(page.locator('select[aria-label="选择跟随宠物"] option[value="rabbit"]')).toHaveCount(1);
   await page.getByLabel("选择跟随宠物").selectOption("rabbit");
   await expect(page.getByText("Clover 正在身边陪你探索。")).toBeVisible();
