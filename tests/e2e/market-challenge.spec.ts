@@ -32,10 +32,10 @@ test("market challenge requires a multi-item basket, exact change and persists i
   await page.goto("/");
   await expect(page.getByText("1 / 4 个准备任务")).toBeVisible();
   await page.goto("/fruit-shop");
-  await expect(page.getByText(/夏日集市/)).toBeVisible();
+  await expect(page.getByText(/早市开张/)).toBeVisible();
   const revisited = await page.evaluate(() => JSON.parse(localStorage.getItem("ke-english.progress.v1") ?? "{}"));
-  expect(revisited.coins).toBe(23);
-  expect(revisited.walletTransactions.filter((item: { referenceId: string }) => item.referenceId === "market-shift:morning-rush")).toHaveLength(1);
+  expect(revisited.coins).toBe(5);
+  expect(revisited.walletTransactions.filter((item: { referenceId: string }) => item.referenceId === "market-shift:morning-rush")).toHaveLength(0);
 });
 
 test("market challenge gives a second hint without punishment", async ({ page }) => {
@@ -127,4 +127,9 @@ test("a full market shift survives refresh and awards its shift bonus exactly on
   expect(afterReload.walletTransactions.filter((item: { referenceId: string }) => item.referenceId === "market-shift:morning-rush")).toHaveLength(1);
   await page.goto("/");
   await expect(page.getByText("1 / 4 个准备任务")).toBeVisible();
+  await page.goto("/fruit-shop");
+  await expect(page.getByText(/夏日集市/)).toBeVisible();
+  const revisited = await page.evaluate(() => JSON.parse(localStorage.getItem("ke-english.progress.v1") ?? "{}"));
+  expect(revisited.coins).toBe(23);
+  expect(revisited.walletTransactions.filter((item: { referenceId: string }) => item.referenceId === "market-shift:morning-rush")).toHaveLength(1);
 });
