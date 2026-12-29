@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { COMPANIONS } from "@/content/companions";
 import { ADVENTURE_CAMPAIGN_ORDER_ID, ADVENTURE_CAMPAIGN_REWARD, ADVENTURE_QUESTS, getAdventureCampaignStatus, INVITATION_HUNT_ID, INVITATION_HUNT_REWARD, INVITATION_ITEMS, getInvitationHuntStatus, isAdventureAnswerCorrect, type AdventureQuest } from "@/game/adventure";
 import { awardActivityReward, getProgressSnapshot, getServerProgressSnapshot, recordAttempt, saveProgress, subscribeProgress } from "@/game/progress";
+import { getEquippedDecorationSnapshot, getServerEquippedDecorationSnapshot, subscribeEquippedDecoration } from "@/game/decorations";
 
 const NPCS = [
   { id:"pip", name:"Pip", emoji:"🦜", color:0x28a77a, x:-8, z:-5, quest:ADVENTURE_QUESTS[0] },
@@ -58,6 +59,40 @@ function tree(scene:THREE.Scene,x:number,z:number,s=1){
   crown.position.set(x,1.5*s,z);crown.castShadow=true;scene.add(crown);
 }
 function portalMesh(spec:typeof LOCATIONS[number]){const g=new THREE.Group();g.position.set(spec.x,.2,spec.z);const pad=new THREE.Mesh(new THREE.CircleGeometry(1.35,32),new THREE.MeshStandardMaterial({color:spec.color,roughness:.8}));pad.rotation.x=-Math.PI/2;pad.position.y=.02;g.add(pad);const ring=new THREE.Mesh(new THREE.TorusGeometry(.9,.13,10,28),new THREE.MeshStandardMaterial({color:0xffe9a8,emissive:0x5d4311}));ring.position.y=1.35;ring.castShadow=true;g.add(ring);const inner=new THREE.Mesh(new THREE.CircleGeometry(.76,28),new THREE.MeshBasicMaterial({color:spec.color,transparent:true,opacity:.28,side:THREE.DoubleSide}));inner.position.set(0,1.35,0);g.add(inner);const label=labelSprite(spec.name);label.position.y=2.65;g.add(label);g.userData.locationId=spec.id;return g;}
+function marketDecorationMesh(id:string){
+  const group=new THREE.Group();
+  group.position.set(-14,.2,-8);
+  const material=(color:number,roughness=.72)=>new THREE.MeshStandardMaterial({color,roughness});
+  const addBox=(w:number,h:number,d:number,color:number,x:number,y:number,z:number)=>{
+    const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material(color));mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
+  };
+  if(id==="market_awning_sunrise"){
+    for(const x of [-1.05,1.05])for(const z of [-.55,.55])addBox(.12,1.8,.12,0x8b6242,x,1,z);
+    addBox(2.5,.18,1.55,0xffc66d,0,1.95,0);
+    for(let x=-.9;x<=.91;x+=.6)addBox(.28,.2,1.58,0xfff0c2,x,2.05,0);
+    addBox(2.7,.12,.12,0x8b6242,0,1.82,.78);
+  }else if(id==="market_lantern_summer"){
+    for(const x of [-.85,0,.85]){
+      const lantern=new THREE.Mesh(new THREE.SphereGeometry(.32,12,10),material(0xffbd55,.45));lantern.position.set(x,1.45,0);group.add(lantern);
+      const cap=new THREE.Mesh(new THREE.ConeGeometry(.38,.22,8),material(0x9c5b43));cap.position.set(x,1.8,0);group.add(cap);
+      const glow=new THREE.PointLight(0xffc66d,.45,3);glow.position.set(x,1.4,0);group.add(glow);
+    }
+    addBox(2.3,.1,.12,0x8b6242,0,2.05,0);
+  }else if(id==="market_delivery_basket"){
+    const basket=new THREE.Mesh(new THREE.CylinderGeometry(.62,.48,.7,16,1,true),material(0xb9824e));basket.position.y=.58;group.add(basket);
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(.57,.08,8,20),material(0x754b2c));rim.rotation.x=Math.PI/2;rim.position.y=.95;group.add(rim);
+    const handle=new THREE.Mesh(new THREE.TorusGeometry(.42,.07,8,20,Math.PI),material(0x754b2c));handle.position.y=1.05;group.add(handle);
+    for(const [x,color] of [[-.25,0xe65d4d],[0,0xf1bd45],[.25,0x62a86d]] as number[][]){const fruit=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),material(color));fruit.position.set(x,.98,.02);group.add(fruit);}
+  }else if(id==="market_festival_banner"){
+    addBox(.1,2.5,.1,0x8b6242,-1.05,1.35,0);addBox(.1,2.5,.1,0x8b6242,1.05,1.35,0);
+    addBox(2.25,.9,.08,0xf3a65a,0,2.05,0);
+    for(let x=-.72;x<=.73;x+=.48)addBox(.1,.62,.1,0xffe9ae,x,2.05,.07);
+    addBox(.22,.32,.1,0xd96c57,0,1.35,0);
+  }
+  group.visible=false;
+  group.traverse(object=>{if(object instanceof THREE.Mesh){object.castShadow=true;object.receiveShadow=true;}});
+  return group;
+}
 function npcMesh(spec:typeof NPCS[number]){
   const g=new THREE.Group();g.position.set(spec.x,.2,spec.z);
   const body=new THREE.Mesh(new THREE.CapsuleGeometry(.43,.65,4,8),new THREE.MeshStandardMaterial({color:spec.color}));
@@ -92,6 +127,7 @@ export function AdventureWorld(){
   const [petId,setPetId]=useState("");
   const [sceneError,setSceneError]=useState("");
   const progress=useSyncExternalStore(subscribeProgress,getProgressSnapshot,getServerProgressSnapshot);
+  const equippedDecorationId=useSyncExternalStore(subscribeEquippedDecoration,getEquippedDecorationSnapshot,getServerEquippedDecorationSnapshot);
   useEffect(()=>{questOpenRef.current=Boolean(quest);},[quest]);
   useEffect(()=>{collectedInvitationsRef.current=getInvitationCollectionSnapshot();},[]);
   useEffect(()=>{const listener=(event:Event)=>{const id=(event as CustomEvent<string>).detail;if(!INVITATION_ITEMS.some(item=>item.id===id))return;const current=collectedInvitationsRef.current;if(current.includes(id))return;const next=[...current,id];collectedInvitationsRef.current=next;saveInvitationCollection(next);};window.addEventListener("ke-adventure-collect",listener);return()=>window.removeEventListener("ke-adventure-collect",listener);},[]);
@@ -117,6 +153,8 @@ export function AdventureWorld(){
     for(const [x,z,color] of houses){const b=new THREE.Mesh(new THREE.BoxGeometry(3.5,2.4,2.8),new THREE.MeshStandardMaterial({color}));b.position.set(x,1.2,z);b.castShadow=true;scene.add(b);const r=new THREE.Mesh(new THREE.ConeGeometry(2.3,1.4,4),new THREE.MeshStandardMaterial({color:0x9d6249}));r.rotation.y=Math.PI/4;r.position.set(x,3,z);r.castShadow=true;scene.add(r);}
     const npcGroups=NPCS.map(n=>{const g=npcMesh(n);scene.add(g);return g;});
     const portalGroups=LOCATIONS.map(location=>{const g=portalMesh(location);scene.add(g);return g;});
+    const decorationGroups=new Map<string,THREE.Group>();
+    for(const id of ["market_awning_sunrise","market_lantern_summer","market_delivery_basket","market_festival_banner"]){const group=marketDecorationMesh(id);scene.add(group);decorationGroups.set(id,group);}
     const invitationGroups=INVITATION_ITEMS.map(item=>{const g=new THREE.Group();g.position.set(item.x,.25,item.z);if(item.id==="yellow-ribbon"){const ribbon=new THREE.Mesh(new THREE.TorusGeometry(.42,.12,10,24),new THREE.MeshStandardMaterial({color:item.color,roughness:.55,metalness:.08}));ribbon.position.y=.75;g.add(ribbon);const tails=new THREE.Mesh(new THREE.BoxGeometry(.18,.62,.1),new THREE.MeshStandardMaterial({color:item.color}));tails.position.set(.2,.42,0);tails.rotation.z=-.25;g.add(tails);}else if(item.id==="red-stamp"){const stamp=new THREE.Mesh(new THREE.BoxGeometry(.78,.78,.1),new THREE.MeshStandardMaterial({color:item.color,roughness:.7}));stamp.position.y=.65;g.add(stamp);const seal=new THREE.Mesh(new THREE.CircleGeometry(.22,12),new THREE.MeshStandardMaterial({color:0xffe8c7}));seal.position.set(0,.65,.06);g.add(seal);}else{const envelope=new THREE.Mesh(new THREE.BoxGeometry(.9,.62,.12),new THREE.MeshStandardMaterial({color:item.color,roughness:.65}));envelope.position.y=.62;envelope.castShadow=true;g.add(envelope);const flap=new THREE.Mesh(new THREE.ConeGeometry(.34,.28,4),new THREE.MeshStandardMaterial({color:0xfff3d6}));flap.rotation.y=Math.PI/4;flap.rotation.x=Math.PI;flap.position.set(0,.82,.07);g.add(flap);}const glow=new THREE.Mesh(new THREE.TorusGeometry(.68,.045,8,24),new THREE.MeshStandardMaterial({color:0xffef9a,emissive:0x66501a}));glow.rotation.x=Math.PI/2;glow.position.y=.25;g.add(glow);g.userData.invitationId=item.id;scene.add(g);return g;});
     const player=new THREE.Group();
     const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.45,.8,5,10),new THREE.MeshStandardMaterial({color:0x547fc7}));torso.position.y=.9;torso.castShadow=true;player.add(torso);
@@ -158,10 +196,12 @@ export function AdventureWorld(){
     const down=(e:KeyboardEvent)=>{const key=e.key.toLowerCase();if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(key)){keys.current.add(key);e.preventDefault();}if(key==="e"&&nearbyInvitationRef.current)window.dispatchEvent(new CustomEvent("ke-adventure-collect",{detail:nearbyInvitationRef.current}));else if(key==="e"&&nearbyRef.current)window.dispatchEvent(new CustomEvent("ke-adventure-interact",{detail:nearbyRef.current}));else if(key==="e"&&nearbyLocationRef.current)window.dispatchEvent(new CustomEvent("ke-adventure-enter",{detail:nearbyLocationRef.current}));};
     const up=(e:KeyboardEvent)=>keys.current.delete(e.key.toLowerCase());const blur=()=>keys.current.clear();
     window.addEventListener("keydown",down);window.addEventListener("keyup",up);window.addEventListener("blur",blur);
-    (canvas as HTMLCanvasElement & {setPetVisible?:(id:string)=>void}).setPetVisible=(id)=>{petGroups.forEach((group,petKey)=>{group.visible=petKey===id;});};
+    (canvas as HTMLCanvasElement & {setPetVisible?:(id:string)=>void;setDecorationVisible?:(id:string|null)=>void}).setPetVisible=(id)=>{petGroups.forEach((group,petKey)=>{group.visible=petKey===id;});};
+    (canvas as HTMLCanvasElement & {setDecorationVisible?:(id:string|null)=>void}).setDecorationVisible=(id)=>{decorationGroups.forEach((group,key)=>{group.visible=key===id;});};
     return()=>{cancelAnimationFrame(raf);observer.disconnect();canvas.removeEventListener("pointerdown",onPointer);window.removeEventListener("ke-adventure-move-to",onMove);window.removeEventListener("keydown",down);window.removeEventListener("keyup",up);window.removeEventListener("blur",blur);scene.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();const m=o.material;if(Array.isArray(m))m.forEach(v=>v.dispose());else m.dispose();}else if(o instanceof THREE.Sprite){o.material.map?.dispose();o.material.dispose();}});renderer.forceContextLoss();renderer.dispose();};
   },[]);
   useEffect(()=>{const canvas=canvasRef.current as (HTMLCanvasElement & {setPetVisible?:(id:string)=>void})|null;canvas?.setPetVisible?.(petId);},[petId]);
+  useEffect(()=>{const canvas=canvasRef.current as (HTMLCanvasElement & {setDecorationVisible?:(id:string|null)=>void})|null;canvas?.setDecorationVisible?.(equippedDecorationId);},[equippedDecorationId]);
   useEffect(()=>{const listener=(event:Event)=>{const id=(event as CustomEvent<string>).detail;const n=NPCS.find(v=>v.id===id);if(n){targetRef.current=null;keys.current.clear();joystick.current={x:0,y:0};questOpenRef.current=true;setQuest(n.quest);setFeedback("");setAttempts(0);setHint(false);setShowEnglish(false);}};window.addEventListener("ke-adventure-interact",listener);return()=>window.removeEventListener("ke-adventure-interact",listener);},[]);
   useEffect(()=>{const listener=(event:Event)=>{const id=(event as CustomEvent<string>).detail;const location=LOCATIONS.find(v=>v.id===id);if(location)router.push(location.path);};window.addEventListener("ke-adventure-enter",listener);return()=>window.removeEventListener("ke-adventure-enter",listener);},[router]);
   function closeQuest(){questOpenRef.current=false;targetRef.current=null;keys.current.clear();joystick.current={x:0,y:0};setQuest(null);}
