@@ -35,3 +35,19 @@ All times use Asia/Shanghai. This file records verified repository state, not in
 3. Implement real decoration ownership/equip UI or remove decoration claims.
 4. Add lockfile and migrate CI to `npm ci`.
 5. Keep this log and `AGENT_HANDOFF.md` current.
+
+## 2026-12-29 — CI diagnosis and follow-up fixes
+
+### Failure diagnosis for `c540205...`
+
+- Quality checks: lint and typecheck passed; unit tests failed because Vitest had no `@/` source alias, so importing `market-shift.ts` from its test failed during module resolution. Production dependency audit found 0 production vulnerabilities.
+- Browser tests: 54 passed, 2 skipped, 2 failed (same assertion on desktop and mobile). The home-page campaign still searched for legacy `:market:` references while the new market ledger uses `market-order:<challenge-id>`. The market challenge itself correctly persisted the order reward.
+- The browser assertion expected the campaign to show `1 / 4` after a market order. That is still the intended product behavior; the bug was the hub's stale reference filter, not the test's expected progress.
+
+### Fixes pushed after diagnosis
+
+- `7daca808d4f6ca4d202fa6ed8b5e8101535ccb0e` — configure Vitest `@` alias to the repository `src` directory.
+- `24e5984629a204122b407f9a550053eebf9a2b18` — make world-hub campaign progress count stable `market-order:` references.
+- `648e7eae3eb4b07948104127cb708deff4f13231` — remove an unused helper import from the market challenge UI.
+
+These fixes need a fresh full CI run on the latest main SHA before being considered verified.
