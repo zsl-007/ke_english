@@ -71,6 +71,7 @@ export function ParrotPost() {
     setAttempts(0);
     setHintLevel(0);
     setCompleted(false);
+    setShowCaption(false);
     setMessage("Pip 又收到一封新邮件啦！");
   }
 
