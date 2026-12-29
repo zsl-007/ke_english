@@ -56,6 +56,9 @@ export function AdventureWorld(){
   const [nearbyLocation,setNearbyLocation]=useState<string|null>(null);
   const [nearbyInvitation,setNearbyInvitation]=useState<string|null>(null);
   const [collectedInvitations,setCollectedInvitations]=useState<string[]>([]);
+  const collectedInvitationsRef=useRef<string[]>([]);
+  const [nearbyInvitation,setNearbyInvitation]=useState<string|null>(null);
+  const [collectedInvitations,setCollectedInvitations]=useState<string[]>([]);
   const [quest,setQuest]=useState<AdventureQuest|null>(null);
   const [feedback,setFeedback]=useState("");
   const [attempts,setAttempts]=useState(0);
@@ -65,8 +68,9 @@ export function AdventureWorld(){
   const [sceneError,setSceneError]=useState("");
   const progress=useSyncExternalStore(subscribeProgress,getProgressSnapshot,getServerProgressSnapshot);
   useEffect(()=>{questOpenRef.current=Boolean(quest);},[quest]);
+  useEffect(()=>{try{const raw=window.localStorage.getItem("ke-english.invitation-hunt.v1");if(raw){const parsed:unknown=JSON.parse(raw);if(Array.isArray(parsed)){const restored=[...new Set(parsed.filter((id):id is string=>typeof id==="string"&&INVITATION_ITEMS.some(item=>item.id===id)))];collectedInvitationsRef.current=restored;setCollectedInvitations(restored);}}}catch{/* The hunt remains playable for this session. */}},[]);
   useEffect(()=>{try{const raw=window.localStorage.getItem("ke-english.invitation-hunt.v1");if(raw){const parsed:unknown=JSON.parse(raw);if(Array.isArray(parsed))setCollectedInvitations([...new Set(parsed.filter((id):id is string=>typeof id==="string"&&INVITATION_ITEMS.some(item=>item.id===id)))]);}}catch{/* The hunt remains playable for this session. */}},[]);
-  useEffect(()=>{const listener=(event:Event)=>{const id=(event as CustomEvent<string>).detail;if(!INVITATION_ITEMS.some(item=>item.id===id))return;setCollectedInvitations(current=>{if(current.includes(id))return current;const next=[...current,id];try{window.localStorage.setItem("ke-english.invitation-hunt.v1",JSON.stringify(next));}catch{/* Keep the current session playable. */}return next;});};window.addEventListener("ke-adventure-collect",listener);return()=>window.removeEventListener("ke-adventure-collect",listener);},[]);
+  useEffect(()=>{const listener=(event:Event)=>{const id=(event as CustomEvent<string>).detail;if(!INVITATION_ITEMS.some(item=>item.id===id))return;setCollectedInvitations(current=>{if(current.includes(id))return current;const next=[...current,id];collectedInvitationsRef.current=next;try{window.localStorage.setItem("ke-english.invitation-hunt.v1",JSON.stringify(next));}catch{/* Keep the current session playable. */}return next;});};window.addEventListener("ke-adventure-collect",listener);return()=>window.removeEventListener("ke-adventure-collect",listener);},[]);
   useEffect(()=>()=>{if("speechSynthesis" in window)window.speechSynthesis.cancel();},[]);
 
   useEffect(()=>{
@@ -121,8 +125,8 @@ export function AdventureWorld(){
       const closeLocation=LOCATIONS.map(location=>({id:location.id,d:Math.hypot(player.position.x-location.x,player.position.z-location.z)})).sort((a,b)=>a.d-b.d)[0];
       const locationId=closeLocation&&closeLocation.d<5?closeLocation.id:null;if(locationId!==nearbyLocationRef.current){nearbyLocationRef.current=locationId;setNearbyLocation(locationId);}
       const closeInvitation=INVITATION_ITEMS.map(item=>({id:item.id,d:Math.hypot(player.position.x-item.x,player.position.z-item.z)})).sort((a,b)=>a.d-b.d)[0];
-      const invitationId=closeInvitation&&closeInvitation.d<2.8&&!collectedInvitations.includes(closeInvitation.id)?closeInvitation.id:null;if(invitationId!==nearbyInvitationRef.current){nearbyInvitationRef.current=invitationId;setNearbyInvitation(invitationId);}
-      invitationGroups.forEach((group,index)=>{group.visible=!collectedInvitations.includes(INVITATION_ITEMS[index].id);group.position.y=.25+Math.sin(t*.002+index)*.12;});
+      const invitationId=closeInvitation&&closeInvitation.d<2.8&&!collectedInvitationsRef.current.includes(closeInvitation.id)?closeInvitation.id:null;if(invitationId!==nearbyInvitationRef.current){nearbyInvitationRef.current=invitationId;setNearbyInvitation(invitationId);}
+      invitationGroups.forEach((group,index)=>{group.visible=!collectedInvitationsRef.current.includes(INVITATION_ITEMS[index].id);group.position.y=.25+Math.sin(t*.002+index)*.12;});
       for(const follower of petGroups.values())follower.position.lerp(new THREE.Vector3(player.position.x-1.1,.2,player.position.z+.9),Math.min(1,dt*5));
       camera.position.lerp(new THREE.Vector3(player.position.x,10.5,player.position.z+14),Math.min(1,dt*3));camera.lookAt(player.position.x,.5,player.position.z);renderer.render(scene,camera);
     };raf=requestAnimationFrame(animate);
