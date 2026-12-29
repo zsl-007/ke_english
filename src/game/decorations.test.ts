@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EMPTY_PROGRESS, awardActivityReward } from "@/game/progress";
-import { getOwnedDecorationIds, MARKET_DECORATIONS } from "@/game/decorations";
+import { getMarketShiftDecorationId, getOwnedDecorationIds, MARKET_DECORATIONS } from "@/game/decorations";
 
 describe("market decoration collection", () => {
   it("unlocks the matching decoration only after a full-shift bonus is recorded", () => {
@@ -19,6 +19,13 @@ describe("market decoration collection", () => {
   it("does not unlock decorations from unrelated activity rewards", () => {
     const progress = awardActivityReward(EMPTY_PROGRESS, 10, "adventure:campaign:sunny-festival", "2026-12-29T00:00:00.000Z");
     expect(getOwnedDecorationIds(progress)).toEqual([]);
+  });
+
+  it("keeps every decoration linked to the matching market shift reward", () => {
+    expect(MARKET_DECORATIONS.map((item) => getMarketShiftDecorationId(item.shiftId))).toEqual(
+      MARKET_DECORATIONS.map((item) => item.id),
+    );
+    expect(new Set(MARKET_DECORATIONS.map((item) => item.shiftId)).size).toBe(MARKET_DECORATIONS.length);
   });
 
   it("does not expose locked decorations as owned", () => {
