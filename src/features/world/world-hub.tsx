@@ -136,7 +136,7 @@ export function WorldHub() {
           <h1>欢迎来到<span>奇趣英语岛</span>！</h1>
           <p>听一听、找一找、交朋友。每一次探索，都是英语成长的一小步。</p>
           <div className="world-hero-actions">
-            <Link className="world-primary-cta" href="/fruit-shop">开始今天的冒险 <span>→</span></Link>
+            <Link className="world-primary-cta" href="/adventure">进入 3D 冒险世界 <span>→</span></Link>
             <a className="world-secondary-cta" href="#adventure-map">看看冒险地图</a>
           </div>
         </div>
