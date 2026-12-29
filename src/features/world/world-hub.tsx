@@ -88,7 +88,7 @@ export function WorldHub() {
   const dinoWords = mastery.filter((word) => word.vocabularyId.startsWith("dino_")).length;
   const blockWords = mastery.filter((word) => word.vocabularyId.startsWith("block_") || word.vocabularyId.startsWith("shape_")).length;
   const parrotWords = mastery.filter((word) => word.vocabularyId.startsWith("parrot_")).length;
-  const marketMissions = progress.walletTransactions.filter((item) => item.type === "activity_reward" && item.referenceId.includes(":market:")).length;
+  const marketMissions = progress.walletTransactions.filter((item) => item.type === "activity_reward" && item.referenceId.startsWith("market-order:")).length;
   const campaignSteps = [
     { id: "market", icon: "🧺", title: "准备水果节采购篮", href: "/fruit-shop", done: marketMissions > 0 },
     { id: "dino", icon: "🦕", title: "寻找庆典伙伴的补给", href: "/dino-valley", done: progress.walletTransactions.some((item) => item.type === "activity_reward" && item.referenceId.includes(":dino:")) },
