@@ -1,5 +1,22 @@
 # Development Progress Log
 
+## 2026-12-29 — Market revisit assertion correction
+
+### Browser CI diagnosis
+
+- Latest head before this correction, `3c8e483d339f996393e85ca4e4290631c1d33396`: Quality checks run `52469586404` passed; Browser smoke tests run `52469586479` failed with 56 passed, 2 skipped, 2 failed (the same market spec on desktop and Pixel 5 mobile).
+- The failure was an incorrectly placed assertion, not a progression defect: the single-order test completed only the first morning order, then incorrectly expected the *next* shift and the full-shift 23-coin balance. The true full-shift test is the one that completes all three orders and earns the 8-coin milestone.
+- `ccbc6fae3929d7b2995469c779fb25a7a436247b` — correct the single-order revisit expectations (morning shift remains active, 5 coins, no shift bonus) and put the post-completion home/shop revisit assertions in the full-shift test (summer market, 23 coins, one bonus transaction).
+- `05949a20d647074b3c334b2c81c0c9f9c50d6738` — remove the remaining unsupported “exclusive decoration” reward wording. Decoration inventory/equip remains unimplemented; shift reward copy now claims coins only.
+- The corrected assertions have not yet been verified by a completed CI run on this latest head.
+
+### Next
+
+1. Verify Quality and Browser workflows for the latest head.
+2. Continue with a real decoration inventory/equip feature only after designing persistence, migration, parent export/reset, unit tests and E2E coverage.
+3. Add a reproducible npm lockfile and migrate CI to `npm ci` when the lockfile can be generated and verified.
+4. Do not send formal acceptance invitation until the complete latest CI and key product flows are green.
+
 All times use Asia/Shanghai. This file records verified repository state, not intentions.
 
 ## 2026-12-29 — Full shift and continuous NPC verification
