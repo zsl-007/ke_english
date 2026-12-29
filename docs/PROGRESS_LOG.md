@@ -138,3 +138,12 @@ All times use Asia/Shanghai. This file records verified repository state, not in
 - `648e7eae3eb4b07948104127cb708deff4f13231` — remove an unused helper import from the market challenge UI.
 
 These fixes need a fresh full CI run on the latest main SHA before being considered verified.
+
+
+## 2026-12-29 — Latest continuation CI verified
+
+- Verified current `main` points to `fae79d0a3581832e1ced56892a248992e9bc81d5`.
+- Quality checks run [52479561564](https://github.com/zsl-007/ke_english/actions/runs/52479561564): **success**; verify job completed successfully.
+- Browser smoke tests run [52479561589](https://github.com/zsl-007/ke_english/actions/runs/52479561589): **success**; E2E job completed successfully (desktop Chromium and Pixel 5 mobile project).
+- The continuation changes recorded above are therefore verified on the exact latest main SHA: pet-adoption seed only initializes an empty browser store; equipped market decoration visibility is asserted against the actual Three.js decoration group; parent export/clear decoration assertions remain covered by the existing dashboard E2E.
+- Acceptance invitation is now appropriate for this scoped continuation. This is not a claim that the entire product roadmap is complete: npm lockfile/CI reproducibility, broader accessibility and real-device validation, deeper NPC/parrot-post flows, and further parent reporting remain follow-up work.
