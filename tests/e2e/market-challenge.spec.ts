@@ -117,7 +117,7 @@ test("a full market shift survives refresh and awards its shift bonus exactly on
   expect(saved.coins).toBe(23);
 
   await page.reload();
-  await expect(page.getByText(/早市开张/)).toBeVisible();
+  await expect(page.getByText(/夏日集市/)).toBeVisible();
   const afterReload = await page.evaluate(() => JSON.parse(localStorage.getItem("ke-english.progress.v1") ?? "{}"));
   expect(afterReload.walletTransactions.filter((item: { referenceId: string }) => item.referenceId === "market-shift:morning-rush")).toHaveLength(1);
   await page.goto("/");
