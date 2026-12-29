@@ -38,3 +38,37 @@ test("world quests reflect learning and companion progress", async ({ page }) =>
   await expect(page.getByText("1 / 5", { exact: true })).toBeVisible();
   await expect(page.getByText("已认识 0 / 3 位伙伴")).toBeVisible();
 });
+
+
+test("player can adopt a pet with coins and choose it as a 3D travel companion", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("ke-english.progress.v1", JSON.stringify({
+      version: 1, coins: 23, completedOrders: 0, learningEvents: [],
+      walletTransactions: [{ id: "activity_reward:test-seed", amount: 23, type: "activity_reward", referenceId: "test-seed", createdAt: "2026-12-29T00:00:00.000Z" }],
+      ownedPetIds: [],
+    }));
+  });
+  await page.goto("/");
+  await expect(page.getByText("🪙 23 金币")).toBeVisible();
+  await page.getByRole("button", { name: "领养 · 3 金币" }).click();
+  await expect(page.getByText("太好啦！Clover 加入了你的冒险队伍！")).toBeVisible();
+  await expect(page.getByText("🪙 20 金币")).toBeVisible();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("ke-english.progress.v1") ?? "{}"));
+  expect(saved.coins).toBe(20);
+  expect(saved.ownedPetIds).toContain("rabbit");
+  expect(saved.walletTransactions.filter((item: { type: string; referenceId: string }) => item.type === "pet_purchase" && item.referenceId === "rabbit")).toHaveLength(1);
+  await page.goto("/adventure");
+  await page.getByLabel("选择跟随宠物").selectOption("rabbit");
+  await expect(page.getByText("Clover 正在身边陪你探索。")).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("选择跟随宠物")).toHaveValue("");
+  await page.getByLabel("选择跟随宠物").selectOption("rabbit");
+  await expect(page.getByText("Clover 正在身边陪你探索。")).toBeVisible();
+});
+
+test("adopting a pet is blocked when the wallet balance is insufficient", async ({ page }) => {
+  await page.goto("/");
+  const rabbit = page.locator(".world-companion-card").filter({ hasText: "Clover" });
+  await expect(rabbit.getByRole("button")).toBeDisabled();
+  await expect(rabbit.getByRole("button")).toHaveText("还差 3 金币");
+});
