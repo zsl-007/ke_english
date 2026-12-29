@@ -12,6 +12,32 @@ const NPCS = [
   { id:"rex", name:"Rex", emoji:"🦕", color:0x78a65d, x:8, z:-8, quest:ADVENTURE_QUESTS[1] },
   { id:"mimi", name:"Mimi", emoji:"🐰", color:0xe6a6b2, x:2, z:10, quest:ADVENTURE_QUESTS[2] },
 ];
+let invitationCacheRaw: string | null | undefined;
+let invitationCache: string[] = [];
+const EMPTY_INVITATIONS: string[] = [];
+function getInvitationCollectionSnapshot() {
+  let raw: string | null;
+  try { raw = window.localStorage.getItem("ke-english.invitation-hunt.v1"); } catch { return invitationCache; }
+  if (raw !== invitationCacheRaw) {
+    invitationCacheRaw = raw;
+    try {
+      const parsed: unknown = raw ? JSON.parse(raw) : [];
+      invitationCache = Array.isArray(parsed) ? [...new Set(parsed.filter((id): id is string => typeof id === "string" && INVITATION_ITEMS.some((item) => item.id === id)))] : [];
+    } catch { invitationCache = []; }
+  }
+  return invitationCache;
+}
+function subscribeInvitationCollection(callback: () => void) {
+  const onStorage = (event: StorageEvent) => { if (event.key === "ke-english.invitation-hunt.v1" || event.key === null) callback(); };
+  window.addEventListener("storage", onStorage);
+  window.addEventListener("ke-english-invitation-collection", callback);
+  return () => { window.removeEventListener("storage", onStorage); window.removeEventListener("ke-english-invitation-collection", callback); };
+}
+function saveInvitationCollection(ids: string[]) {
+  invitationCache = ids;
+  try { window.localStorage.setItem("ke-english.invitation-hunt.v1", JSON.stringify(ids)); invitationCacheRaw = JSON.stringify(ids); } catch { invitationCacheRaw = undefined; }
+  window.dispatchEvent(new Event("ke-english-invitation-collection"));
+}
 const LOCATIONS = [
   { id:"fruit-shop", name:"水果镇", emoji:"🍎", path:"/fruit-shop", x:-14, z:-8, color:0xf1bd76 },
   { id:"dino-valley", name:"恐龙山谷", emoji:"🦕", path:"/dino-valley", x:14, z:-9, color:0xd98f82 },
@@ -55,8 +81,9 @@ export function AdventureWorld(){
   const [nearby,setNearby]=useState<string|null>(null);
   const [nearbyLocation,setNearbyLocation]=useState<string|null>(null);
   const [nearbyInvitation,setNearbyInvitation]=useState<string|null>(null);
-  const [collectedInvitations,setCollectedInvitations]=useState<string[]>([]);
+  const collectedInvitations=useSyncExternalStore(subscribeInvitationCollection,getInvitationCollectionSnapshot,()=>EMPTY_INVITATIONS);
   const collectedInvitationsRef=useRef<string[]>([]);
+  const [showInvitationClues,setShowInvitationClues]=useState(false);
   const [quest,setQuest]=useState<AdventureQuest|null>(null);
   const [feedback,setFeedback]=useState("");
   const [attempts,setAttempts]=useState(0);
@@ -66,8 +93,8 @@ export function AdventureWorld(){
   const [sceneError,setSceneError]=useState("");
   const progress=useSyncExternalStore(subscribeProgress,getProgressSnapshot,getServerProgressSnapshot);
   useEffect(()=>{questOpenRef.current=Boolean(quest);},[quest]);
-  useEffect(()=>{try{const raw=window.localStorage.getItem("ke-english.invitation-hunt.v1");if(raw){const parsed:unknown=JSON.parse(raw);if(Array.isArray(parsed)){const restored=[...new Set(parsed.filter((id):id is string=>typeof id==="string"&&INVITATION_ITEMS.some(item=>item.id===id)))];collectedInvitationsRef.current=restored;setCollectedInvitations(restored);}}}catch{/* The hunt remains playable for this session. */}},[]);
-  useEffect(()=>{const listener=(event:Event)=>{const id=(event as CustomEvent<string>).detail;if(!INVITATION_ITEMS.some(item=>item.id===id))return;setCollectedInvitations(current=>{if(current.includes(id))return current;const next=[...current,id];collectedInvitationsRef.current=next;try{window.localStorage.setItem("ke-english.invitation-hunt.v1",JSON.stringify(next));}catch{/* Keep the current session playable. */}return next;});};window.addEventListener("ke-adventure-collect",listener);return()=>window.removeEventListener("ke-adventure-collect",listener);},[]);
+  useEffect(()=>{collectedInvitationsRef.current=getInvitationCollectionSnapshot();},[]);
+  useEffect(()=>{const listener=(event:Event)=>{const id=(event as CustomEvent<string>).detail;if(!INVITATION_ITEMS.some(item=>item.id===id))return;const current=collectedInvitationsRef.current;if(current.includes(id))return;const next=[...current,id];collectedInvitationsRef.current=next;saveInvitationCollection(next);};window.addEventListener("ke-adventure-collect",listener);return()=>window.removeEventListener("ke-adventure-collect",listener);},[]);
   useEffect(()=>()=>{if("speechSynthesis" in window)window.speechSynthesis.cancel();},[]);
 
   useEffect(()=>{
@@ -113,9 +140,10 @@ export function AdventureWorld(){
       const k=keys.current;let dx=questOpenRef.current?0:(k.has("d")||k.has("arrowright")?1:0)-(k.has("a")||k.has("arrowleft")?1:0)+joystick.current.x;
       let dz=questOpenRef.current?0:(k.has("s")||k.has("arrowdown")?1:0)-(k.has("w")||k.has("arrowup")?1:0)+joystick.current.y;
       if(questOpenRef.current){targetRef.current=null;k.clear();joystick.current={x:0,y:0};}
-      if(Math.hypot(dx,dz)>.08)targetRef.current=null;
-      else if(targetRef.current){dx=targetRef.current.x-player.position.x;dz=targetRef.current.z-player.position.z;if(Math.hypot(dx,dz)<1.8)targetRef.current=null;}
-      const mag=Math.hypot(dx,dz);if(mag>.08){dx/=mag;dz/=mag;player.position.x+=dx*6*dt;player.position.z+=dz*6*dt;player.rotation.y=Math.atan2(dx,dz);const radius=Math.hypot(player.position.x,player.position.z);if(radius>28){player.position.x*=28/radius;player.position.z*=28/radius;}}
+      const manualMagnitude=Math.hypot(dx,dz);
+      if(manualMagnitude>.08){targetRef.current=null;}
+      else if(targetRef.current&&!questOpenRef.current){dx=targetRef.current.x-player.position.x;dz=targetRef.current.z-player.position.z;if(Math.hypot(dx,dz)<1.05){targetRef.current=null;dx=0;dz=0;}}
+      const mag=Math.hypot(dx,dz);if(mag>.08){dx/=mag;dz/=mag;player.position.x+=dx*7.5*dt;player.position.z+=dz*7.5*dt;player.rotation.y=Math.atan2(dx,dz);const radius=Math.hypot(player.position.x,player.position.z);if(radius>28){player.position.x*=28/radius;player.position.z*=28/radius;}}
       torso.position.y=.9+(mag>.08?Math.abs(Math.sin(t*.012))*.12:0);
       const close=NPCS.map(n=>({id:n.id,d:Math.hypot(player.position.x-n.x,player.position.z-n.z)})).sort((a,b)=>a.d-b.d)[0];
       const id=close&&close.d<3.8?close.id:null;if(id!==nearbyRef.current){nearbyRef.current=id;setNearby(id);}
@@ -136,6 +164,7 @@ export function AdventureWorld(){
   useEffect(()=>{const canvas=canvasRef.current as (HTMLCanvasElement & {setPetVisible?:(id:string)=>void})|null;canvas?.setPetVisible?.(petId);},[petId]);
   useEffect(()=>{const listener=(event:Event)=>{const id=(event as CustomEvent<string>).detail;const n=NPCS.find(v=>v.id===id);if(n){targetRef.current=null;keys.current.clear();joystick.current={x:0,y:0};questOpenRef.current=true;setQuest(n.quest);setFeedback("");setAttempts(0);setHint(false);setShowEnglish(false);}};window.addEventListener("ke-adventure-interact",listener);return()=>window.removeEventListener("ke-adventure-interact",listener);},[]);
   useEffect(()=>{const listener=(event:Event)=>{const id=(event as CustomEvent<string>).detail;const location=LOCATIONS.find(v=>v.id===id);if(location)router.push(location.path);};window.addEventListener("ke-adventure-enter",listener);return()=>window.removeEventListener("ke-adventure-enter",listener);},[router]);
+  function closeQuest(){questOpenRef.current=false;targetRef.current=null;keys.current.clear();joystick.current={x:0,y:0};setQuest(null);}
   function openQuest(q:AdventureQuest){targetRef.current=null;keys.current.clear();joystick.current={x:0,y:0};questOpenRef.current=true;setQuest(q);setFeedback("");setAttempts(0);setHint(false);setShowEnglish(false);}
   function speakQuest(){if(!quest)return;if(!("speechSynthesis" in window)){setFeedback("当前浏览器不支持语音朗读，仍可显示文字完成任务。");return;}window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(quest.greeting+" "+quest.prompt);utterance.lang="en-US";utterance.rate=.84;window.speechSynthesis.speak(utterance);}
   function answer(value:string){if(!quest)return;const correct=isAdventureAnswerCorrect(quest,value),n=attempts+1,createdAt=new Date().toISOString();const current=getProgressSnapshot();const event={id:`adventure:${quest.id}:attempt:${crypto.randomUUID()}`,orderId:`adventure:${quest.id}`,vocabularyId:quest.vocabularyId,selectedVocabularyId:correct?quest.vocabularyId:`${quest.vocabularyId}:incorrect`,correct,attemptNumber:n,hintLevel:hint?1:0,createdAt};let next=recordAttempt(current,event,quest.reward,"activity_reward",correct);let campaignJustCompleted=false;if(correct){const completedIds=next.walletTransactions.filter(t=>t.type==="activity_reward"&&t.referenceId.startsWith("adventure:")&&t.referenceId!==ADVENTURE_CAMPAIGN_ORDER_ID).map(t=>t.referenceId.slice("adventure:".length));if(getAdventureCampaignStatus(completedIds).complete&&!next.walletTransactions.some(t=>t.type==="activity_reward"&&t.referenceId===ADVENTURE_CAMPAIGN_ORDER_ID)){next=awardActivityReward(next,ADVENTURE_CAMPAIGN_REWARD,ADVENTURE_CAMPAIGN_ORDER_ID,createdAt);campaignJustCompleted=true;}}saveProgress(next);setAttempts(n);setFeedback(correct?(campaignJustCompleted?`任务完成！${quest.npcName} 已经准备好水果节啦！额外获得 ${ADVENTURE_CAMPAIGN_REWARD} 枚庆典金币！`:`任务完成！帮助了 ${quest.npcName}，获得 ${quest.reward} 金币！`):"再试一次吧！答错不会扣金币，可以看看提示。");}
@@ -154,12 +183,12 @@ export function AdventureWorld(){
       {nearbyInvitation&&<button className="adventure-interact adventure-collect" onClick={()=>window.dispatchEvent(new CustomEvent("ke-adventure-collect",{detail:nearbyInvitation}))}>拾取 {INVITATION_ITEMS.find(item=>item.id===nearbyInvitation)?.name} · E</button>}{nearby&&!nearbyInvitation&&<button className="adventure-interact" onClick={()=>{const n=NPCS.find(v=>v.id===nearby);if(n)openQuest(n.quest)}}>与 {NPCS.find(v=>v.id===nearby)?.name} 对话 · E</button>}{nearbyLocation&&<button className="adventure-enter-location" onClick={()=>{const location=LOCATIONS.find(v=>v.id===nearbyLocation);if(location)router.push(location.path)}}>进入 {LOCATIONS.find(v=>v.id===nearbyLocation)?.name} · E</button>}
       <div className="adventure-minimap"><span>🧑‍🚀 你</span><span>🦜 Pip</span><span>🦕 Rex</span><span>🐰 Mimi</span></div>
     </section>
-    <section className="adventure-invitation-panel" aria-label="Pip 的失落邀请函"><div><p className="adventure-kicker">SIDE STORY · 探索支线</p><h2>🦜 Pip 的失落邀请函</h2><p>听懂线索，在岛上找到三件物品，再回到 Pip 身边交给他。</p></div><div className="adventure-invitation-progress"><strong>{getInvitationHuntStatus(collectedInvitations).collectedCount}/3</strong><span>收集物品</span></div><div className="adventure-invitation-items">{INVITATION_ITEMS.map(item=><div key={item.id} className={collectedInvitations.includes(item.id)?"found":""}><b>{collectedInvitations.includes(item.id)?"✓": "○"} {item.name}</b><small>{item.clueZh}</small><button onClick={()=>window.dispatchEvent(new CustomEvent("ke-adventure-move-to",{detail:item.id}))} disabled={collectedInvitations.includes(item.id)}>{collectedInvitations.includes(item.id)?"已找到":"前往寻找"}</button></div>)}</div>{progress.walletTransactions.some(t=>t.type==="activity_reward"&&t.referenceId===INVITATION_HUNT_ID)&&<p className="adventure-invitation-done" role="status">🎉 邀请函修复完成！已获得 {INVITATION_HUNT_REWARD} 枚金币。</p>}</section>
+    <section className="adventure-invitation-panel" aria-label="Pip 的失落邀请函"><div><p className="adventure-kicker">SIDE STORY · 探索支线</p><h2>🦜 Pip 的失落邀请函</h2><p>听懂线索，在岛上找到三件物品，再回到 Pip 身边交给他。</p></div><div className="adventure-invitation-progress"><strong>{getInvitationHuntStatus(collectedInvitations).collectedCount}/3</strong><span>收集物品</span><button onClick={()=>setShowInvitationClues(value=>!value)}>{showInvitationClues?"隐藏英文线索":"显示英文线索"}</button></div><div className="adventure-invitation-items">{INVITATION_ITEMS.map(item=><div key={item.id} className={collectedInvitations.includes(item.id)?"found":""}><b>{collectedInvitations.includes(item.id)?"✓": "○"} {item.name}</b><small>{item.clueZh}{showInvitationClues&&<span className="adventure-clue-english"> {item.clue}</span>}</small><button onClick={()=>window.dispatchEvent(new CustomEvent("ke-adventure-move-to",{detail:item.id}))} disabled={collectedInvitations.includes(item.id)}>{collectedInvitations.includes(item.id)?"已找到":"前往寻找"}</button></div>)}</div>{progress.walletTransactions.some(t=>t.type==="activity_reward"&&t.referenceId===INVITATION_HUNT_ID)&&<p className="adventure-invitation-done" role="status">🎉 邀请函修复完成！已获得 {INVITATION_HUNT_REWARD} 枚金币。</p>}</section>
     <section className="adventure-campaign" aria-label="奇趣水果节主线任务"><div className="adventure-campaign-heading"><div><p className="adventure-kicker">MAIN STORY · 主线冒险</p><h2>帮伙伴们准备奇趣水果节</h2><p>拜访三位岛上朋友，完成他们的小请求。全部完成后，还有额外的庆典金币奖励。</p></div><div className="adventure-campaign-count"><strong>{campaignStatus.completedCount}/{campaignStatus.total}</strong><span>准备任务</span></div></div><div className="adventure-campaign-track"><span style={{width:`${campaignStatus.completedCount/campaignStatus.total*100}%`}}/></div><div className="adventure-campaign-steps">{NPCS.map(n=><button key={n.id} className={done(n.quest.id)?"adventure-campaign-step completed":"adventure-campaign-step"} onClick={()=>window.dispatchEvent(new CustomEvent("ke-adventure-move-to",{detail:n.id}))}><span>{n.emoji}</span><b>{n.name}</b><small>{done(n.quest.id)?"已完成 ✓":`完成可得 ${n.quest.reward} 金币`}</small></button>)}</div>{campaignBonusEarned&&<p className="adventure-campaign-complete" role="status">🎉 水果节准备完成！额外 {ADVENTURE_CAMPAIGN_REWARD} 枚庆典金币已领取。</p>}</section>
     <section className="adventure-bottom"><div className="adventure-pet-panel"><p className="adventure-kicker">TRAVEL COMPANION</p><h2>我的跟随伙伴</h2><p>{selectedPet?selectedPet.name+" 正在身边陪你探索。":"选择已经领养的伙伴，让它陪你一起冒险。"}</p><select aria-label="选择跟随宠物" value={petId} onChange={e=>setPetId(e.target.value)}><option value="">暂不携带伙伴</option>{COMPANIONS.filter(p=>progress.ownedPetIds.includes(p.id)).map(p=><option key={p.id} value={p.id}>{p.emoji} {p.name}</option>)}</select>{progress.ownedPetIds.length===0&&<Link href="/#companions">去伙伴收藏册领养 →</Link>}</div>
       <div className="adventure-task-panel"><p className="adventure-kicker">ISLAND FRIENDS</p><h2>岛上的朋友</h2><div className="adventure-npc-list">{NPCS.map(n=><div key={n.id}><span>{n.emoji}</span><b>{n.name}</b><small>{done(n.quest.id)?"任务已完成":"有新任务"}</small><button onClick={()=>window.dispatchEvent(new CustomEvent("ke-adventure-move-to",{detail:n.id}))}>前往</button></div>)}</div><p className="adventure-kicker adventure-location-kicker">EXPLORE LOCATIONS</p><h2>岛上地点</h2><div className="adventure-location-list">{LOCATIONS.map(location=><button key={location.id} onClick={()=>router.push(location.path)}>{location.emoji} 快速进入 {location.name}</button>)}</div></div>
     </section>
-    {quest&&<div className="adventure-dialog-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setQuest(null)}}><section className="adventure-dialog" role="dialog" aria-modal="true" aria-labelledby="adventure-dialog-title"><button className="adventure-dialog-close" aria-label="关闭对话" onClick={()=>setQuest(null)}>×</button><div className="adventure-dialog-npc">{NPCS.find(n=>n.id===quest.npcId)?.emoji}</div><p className="adventure-kicker">NPC 对话任务</p><h2 id="adventure-dialog-title">{quest.npcName} 的小请求</h2><p className="adventure-english-line">{showEnglish?quest.greeting:`${quest.npcName} 正在向你打招呼。先听一听吧！`}</p><div className="adventure-dialog-tools"><button onClick={speakQuest}>🔊 听英语</button><button aria-pressed={showEnglish} onClick={()=>setShowEnglish(value=>!value)}>{showEnglish?"隐藏英文":"显示英文"}</button></div>
+    {quest&&<div className="adventure-dialog-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)closeQuest()}}><section className="adventure-dialog" role="dialog" aria-modal="true" aria-labelledby="adventure-dialog-title"><button className="adventure-dialog-close" aria-label="关闭对话" onClick={closeQuest}>×</button><div className="adventure-dialog-npc">{NPCS.find(n=>n.id===quest.npcId)?.emoji}</div><p className="adventure-kicker">NPC 对话任务</p><h2 id="adventure-dialog-title">{quest.npcName} 的小请求</h2><p className="adventure-english-line">{showEnglish?quest.greeting:`${quest.npcName} 正在向你打招呼。先听一听吧！`}</p><div className="adventure-dialog-tools"><button onClick={speakQuest}>🔊 听英语</button><button aria-pressed={showEnglish} onClick={()=>setShowEnglish(value=>!value)}>{showEnglish?"隐藏英文":"显示英文"}</button></div>
       {quest.npcId==="pip"&&getInvitationHuntStatus(collectedInvitations).complete&&!progress.walletTransactions.some(t=>t.type==="activity_reward"&&t.referenceId===INVITATION_HUNT_ID)&&<div className="adventure-feedback success"><p>你找齐了邀请函、丝带和邮票！</p><button onClick={()=>{const next=awardActivityReward(getProgressSnapshot(),INVITATION_HUNT_REWARD,INVITATION_HUNT_ID);saveProgress(next);setFeedback("交付成功！Pip 可以寄出邀请函啦，获得 8 枚金币！");}}>把物品交给 Pip · 领取 8 金币</button></div>}{quest.npcId==="pip"&&progress.walletTransactions.some(t=>t.type==="activity_reward"&&t.referenceId===INVITATION_HUNT_ID)&&<div className="adventure-feedback success" role="status">邀请函已经修复并交给 Pip！谢谢你的帮忙。🎉</div>}{done(quest.id)?<div className="adventure-feedback success" role="status">{feedback.startsWith("任务完成")?feedback:"这个任务已经完成啦！感谢你的帮助。🎉"}</div>:<><p className="adventure-question">{showEnglish?quest.prompt:quest.promptZh}</p><div className="adventure-answer-list">{quest.choices.map((choice,index)=><button key={choice} onClick={()=>answer(choice)}>{showEnglish?choice:quest.choiceTranslations[index]}</button>)}</div><button className="adventure-hint-button" onClick={()=>setHint(true)}>给我一点提示</button>{hint&&<p className="adventure-hint">{quest.hint}</p>}{feedback&&<div className={feedback.startsWith("任务完成")?"adventure-feedback success":"adventure-feedback"} role="status">{feedback}</div>}</>}
       <p className="adventure-reward-note">完成任务可获得 {quest.reward} 金币 · 答错不扣金币</p></section></div>}
   </main>;

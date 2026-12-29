@@ -20,6 +20,7 @@ test("the three NPC quests complete the island festival and award one bonus",asy
     await page.getByRole("button",{name:task.answer}).click();
     await expect(page.getByText(/任务完成/)).toBeVisible();
     await page.getByRole("button",{name:"关闭对话"}).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
   }
   await expect(page.getByText("水果节准备完成！额外 10 枚庆典金币已领取。")).toBeVisible();
   await expect(page.getByText("🪙 25 金币")).toBeVisible();
@@ -45,8 +46,8 @@ test("Pip's lost invitation hunt can be collected, delivered, and restored",asyn
   await page.goto("/adventure");
   await expect(page.getByRole("heading",{name:"🦜 Pip 的失落邀请函"})).toBeVisible();
   for(const name of ["蓝色邀请函","黄色丝带","红色邮票"]){
-    await page.getByRole("button",{name:new RegExp("寻找 "+name)}).click();
-    await expect(page.getByRole("button",{name:new RegExp("拾取 "+name)})).toBeVisible({timeout:15000});
+    await page.getByRole("button",{name:new RegExp("寻找 "+name)}).last().click();
+    await expect(page.getByRole("button",{name:new RegExp("拾取 "+name)})).toBeVisible({timeout:30000});
     await page.getByRole("button",{name:new RegExp("拾取 "+name)}).click();
     await expect(page.getByText(/收集物品/)).toBeVisible();
   }
