@@ -69,3 +69,29 @@ test("Pip's lost invitation hunt can be collected, delivered, and restored",asyn
   await expect(page.getByText("邀请函修复完成！已获得 8 枚金币。")).toBeVisible();
   await expect(page.getByText("3/3")).toBeVisible();
 });
+
+
+test("parrot post includes richer real-life reply scenarios", async ({ page }) => {
+  await page.goto("/parrot-post");
+  const scenarios = [
+    { situation: "一只新鸟搬到了隔壁树屋。你们第一次见面，想友好地打招呼。", prompt: "A new bird has moved into the tree next door. You meet for the first time. What is a friendly way to start?", answer: "Hello!" },
+    { situation: "表哥来玩了一下午，现在要回家了。你应该说什么？", prompt: "Your cousin is going home after a fun visit. What can you say as they leave?", answer: "Goodbye!" },
+    { situation: "Mimi 帮你把很重的包裹搬到了邮局。你想表达感谢。", prompt: "Mimi helped you carry a heavy parcel to the post office. Show that you appreciate her help.", answer: "Thank you!" },
+    { situation: "邮箱旁边没有空袋子了。你想礼貌地请 Rex 递给你一个。", prompt: "The mailbox is full. Ask Rex to pass you an empty bag in a polite way.", answer: "Please." },
+    { situation: "你不小心把一点水洒在 Pip 的信件旁边。你应该先说什么？", prompt: "You accidentally spill a little water near Pip's letters. What should you say first?", answer: "Sorry!" },
+    { situation: "Rex 刚刚在雨里待了一会儿。你想关心他的状态，应该问什么？", prompt: "Rex stayed outside in the rain. You want to check how he feels. Which question should you ask?", answer: "How are you?" },
+    { situation: "你和 Pip 找回了丢失的邀请函。你想告诉 Pip 自己很开心。", prompt: "You and Pip found the missing invitation. Tell Pip how you feel about the good news.", answer: "I am happy!" },
+    { situation: "Mimi 问你今天怎么样。你感觉很好，想回答她。", prompt: "Mimi asks, “How are you today?” You feel well and want to answer her.", answer: "I am fine!" },
+  ];
+  for (let index = 0; index < scenarios.length; index += 1) {
+    const scenario = scenarios[index];
+    await expect(page.getByText(scenario.situation)).toBeVisible();
+    await page.getByRole("button", { name: "显示题目" }).click();
+    await expect(page.getByText(`“${scenario.prompt}”`)).toBeVisible();
+    await page.getByRole("button", { name: scenario.answer, exact: true }).click();
+    await expect(page.getByText(/回信送达/)).toBeVisible();
+    if (index < scenarios.length - 1) {
+      await page.getByRole("button", { name: "下一封邮件" }).click();
+    }
+  }
+});
