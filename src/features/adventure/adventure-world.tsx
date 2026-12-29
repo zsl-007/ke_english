@@ -50,6 +50,7 @@ export function AdventureWorld(){
   const nearbyRef=useRef<string|null>(null);
   const nearbyLocationRef=useRef<string|null>(null);
   const targetRef=useRef<THREE.Vector3|null>(null);
+  const questOpenRef=useRef(false);
   const [nearby,setNearby]=useState<string|null>(null);
   const [nearbyLocation,setNearbyLocation]=useState<string|null>(null);
   const [quest,setQuest]=useState<AdventureQuest|null>(null);
@@ -60,6 +61,7 @@ export function AdventureWorld(){
   const [petId,setPetId]=useState("");
   const [sceneError,setSceneError]=useState("");
   const progress=useSyncExternalStore(subscribeProgress,getProgressSnapshot,getServerProgressSnapshot);
+  useEffect(()=>{questOpenRef.current=Boolean(quest);},[quest]);
   useEffect(()=>()=>{if("speechSynthesis" in window)window.speechSynthesis.cancel();},[]);
 
   useEffect(()=>{
@@ -101,8 +103,9 @@ export function AdventureWorld(){
     const observer=new ResizeObserver(resize);observer.observe(canvas);resize();
     let raf=0,last=0;
     const animate=(t:number)=>{raf=requestAnimationFrame(animate);const dt=Math.min((t-last)/1000||0,.04);last=t;
-      const k=keys.current;let dx=(k.has("d")||k.has("arrowright")?1:0)-(k.has("a")||k.has("arrowleft")?1:0)+joystick.current.x;
-      let dz=(k.has("s")||k.has("arrowdown")?1:0)-(k.has("w")||k.has("arrowup")?1:0)+joystick.current.y;
+      const k=keys.current;let dx=questOpenRef.current?0:(k.has("d")||k.has("arrowright")?1:0)-(k.has("a")||k.has("arrowleft")?1:0)+joystick.current.x;
+      let dz=questOpenRef.current?0:(k.has("s")||k.has("arrowdown")?1:0)-(k.has("w")||k.has("arrowup")?1:0)+joystick.current.y;
+      if(questOpenRef.current){targetRef.current=null;k.clear();joystick.current={x:0,y:0};}
       if(Math.hypot(dx,dz)>.08)targetRef.current=null;
       else if(targetRef.current){dx=targetRef.current.x-player.position.x;dz=targetRef.current.z-player.position.z;if(Math.hypot(dx,dz)<1.8)targetRef.current=null;}
       const mag=Math.hypot(dx,dz);if(mag>.08){dx/=mag;dz/=mag;player.position.x+=dx*6*dt;player.position.z+=dz*6*dt;player.rotation.y=Math.atan2(dx,dz);const radius=Math.hypot(player.position.x,player.position.z);if(radius>28){player.position.x*=28/radius;player.position.z*=28/radius;}}
@@ -121,9 +124,9 @@ export function AdventureWorld(){
     return()=>{cancelAnimationFrame(raf);observer.disconnect();canvas.removeEventListener("pointerdown",onPointer);window.removeEventListener("ke-adventure-move-to",onMove);window.removeEventListener("keydown",down);window.removeEventListener("keyup",up);window.removeEventListener("blur",blur);scene.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();const m=o.material;if(Array.isArray(m))m.forEach(v=>v.dispose());else m.dispose();}else if(o instanceof THREE.Sprite){o.material.map?.dispose();o.material.dispose();}});renderer.forceContextLoss();renderer.dispose();};
   },[]);
   useEffect(()=>{const canvas=canvasRef.current as (HTMLCanvasElement & {setPetVisible?:(id:string)=>void})|null;canvas?.setPetVisible?.(petId);},[petId]);
-  useEffect(()=>{const listener=(event:Event)=>{const id=(event as CustomEvent<string>).detail;const n=NPCS.find(v=>v.id===id);if(n){setQuest(n.quest);setFeedback("");setAttempts(0);setHint(false);setShowEnglish(false);}};window.addEventListener("ke-adventure-interact",listener);return()=>window.removeEventListener("ke-adventure-interact",listener);},[]);
+  useEffect(()=>{const listener=(event:Event)=>{const id=(event as CustomEvent<string>).detail;const n=NPCS.find(v=>v.id===id);if(n){targetRef.current=null;keys.current.clear();joystick.current={x:0,y:0};questOpenRef.current=true;setQuest(n.quest);setFeedback("");setAttempts(0);setHint(false);setShowEnglish(false);}};window.addEventListener("ke-adventure-interact",listener);return()=>window.removeEventListener("ke-adventure-interact",listener);},[]);
   useEffect(()=>{const listener=(event:Event)=>{const id=(event as CustomEvent<string>).detail;const location=LOCATIONS.find(v=>v.id===id);if(location)router.push(location.path);};window.addEventListener("ke-adventure-enter",listener);return()=>window.removeEventListener("ke-adventure-enter",listener);},[router]);
-  function openQuest(q:AdventureQuest){setQuest(q);setFeedback("");setAttempts(0);setHint(false);setShowEnglish(false);}
+  function openQuest(q:AdventureQuest){targetRef.current=null;keys.current.clear();joystick.current={x:0,y:0};questOpenRef.current=true;setQuest(q);setFeedback("");setAttempts(0);setHint(false);setShowEnglish(false);}
   function speakQuest(){if(!quest)return;if(!("speechSynthesis" in window)){setFeedback("当前浏览器不支持语音朗读，仍可显示文字完成任务。");return;}window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(quest.greeting+" "+quest.prompt);utterance.lang="en-US";utterance.rate=.84;window.speechSynthesis.speak(utterance);}
   function answer(value:string){if(!quest)return;const correct=isAdventureAnswerCorrect(quest,value),n=attempts+1,createdAt=new Date().toISOString();const current=getProgressSnapshot();const event={id:`adventure:${quest.id}:attempt:${crypto.randomUUID()}`,orderId:`adventure:${quest.id}`,vocabularyId:quest.vocabularyId,selectedVocabularyId:correct?quest.vocabularyId:`${quest.vocabularyId}:incorrect`,correct,attemptNumber:n,hintLevel:hint?1:0,createdAt};let next=recordAttempt(current,event,quest.reward,"activity_reward",correct);let campaignJustCompleted=false;if(correct){const completedIds=next.walletTransactions.filter(t=>t.type==="activity_reward"&&t.referenceId.startsWith("adventure:")&&t.referenceId!==ADVENTURE_CAMPAIGN_ORDER_ID).map(t=>t.referenceId.slice("adventure:".length));if(getAdventureCampaignStatus(completedIds).complete&&!next.walletTransactions.some(t=>t.type==="activity_reward"&&t.referenceId===ADVENTURE_CAMPAIGN_ORDER_ID)){next=awardActivityReward(next,ADVENTURE_CAMPAIGN_REWARD,ADVENTURE_CAMPAIGN_ORDER_ID,createdAt);campaignJustCompleted=true;}}saveProgress(next);setAttempts(n);setFeedback(correct?(campaignJustCompleted?`任务完成！${quest.npcName} 已经准备好水果节啦！额外获得 ${ADVENTURE_CAMPAIGN_REWARD} 枚庆典金币！`:`任务完成！帮助了 ${quest.npcName}，获得 ${quest.reward} 金币！`):"再试一次吧！答错不会扣金币，可以看看提示。");}
   function done(id:string){return progress.walletTransactions.some(t=>t.type==="activity_reward"&&t.referenceId===`adventure:${id}`);}
