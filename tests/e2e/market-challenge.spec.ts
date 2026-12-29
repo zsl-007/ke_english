@@ -31,6 +31,11 @@ test("market challenge requires a multi-item basket, exact change and persists i
   await expect(page.getByLabel("5 枚金币")).toBeVisible();
   await page.goto("/");
   await expect(page.getByText("1 / 4 个准备任务")).toBeVisible();
+  await page.goto("/fruit-shop");
+  await expect(page.getByText(/夏日集市/)).toBeVisible();
+  const revisited = await page.evaluate(() => JSON.parse(localStorage.getItem("ke-english.progress.v1") ?? "{}"));
+  expect(revisited.coins).toBe(23);
+  expect(revisited.walletTransactions.filter((item: { referenceId: string }) => item.referenceId === "market-shift:morning-rush")).toHaveLength(1);
 });
 
 test("market challenge gives a second hint without punishment", async ({ page }) => {
