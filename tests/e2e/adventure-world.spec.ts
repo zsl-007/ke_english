@@ -49,7 +49,8 @@ test("Pip's lost invitation hunt can be collected, delivered, and restored",asyn
   const itemPanel=page.locator(".adventure-invitation-items");
   const itemNames=["蓝色邀请函","黄色丝带","红色邮票"];
   for(const name of itemNames){
-    const findButton=itemPanel.getByRole("button",{name:"前往寻找"}).nth(itemNames.indexOf(name));
+    const itemRow=itemPanel.locator(":scope > div").filter({hasText:name});
+    const findButton=itemRow.getByRole("button",{name:"前往寻找"});
     await findButton.scrollIntoViewIfNeeded();
     await findButton.click({timeout:15000});
     const pickup=page.getByRole("button",{name:new RegExp("拾取 "+name)});
