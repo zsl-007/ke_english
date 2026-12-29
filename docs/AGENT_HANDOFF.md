@@ -106,7 +106,7 @@ Fix commits now on main:
 - `6775e5dc947989e580a7e5517b0c1d92a483db30`: subscribe to persisted market shift progress via `useSyncExternalStore`.
 - `7762b308719a5baa2825cc2d2f8c57baf19a0875`: align E2E wallet-reference assertion with the stable market-order reference.
 
-These fixes have not yet been confirmed by CI at the time of this handoff. Poll both Quality checks and Browser smoke tests for the latest main SHA before declaring them fixed.
+Those fixes were followed by a new CI run on `c540205...`, which exposed two additional issues: Vitest lacked the `@/` alias (unit-test module resolution), and the world hub still counted legacy `:market:` references (campaign progress did not reflect the new `market-order:` ledger). The latest fixes are recorded in `docs/PROGRESS_LOG.md`: `7daca80` (Vitest alias), `24e5984` (world-hub reference filter), and `648e7ea` (unused import cleanup). A fresh CI run on the latest main SHA is required before considering this chain resolved.
 
 ## Next actions (recommended order)
 
