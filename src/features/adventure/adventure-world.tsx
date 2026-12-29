@@ -135,9 +135,18 @@ export function AdventureWorld(){
 
   useEffect(()=>{
     const canvas=canvasRef.current;if(!canvas)return;
+    const onContextLost=(event:Event)=>{event.preventDefault();console.error("[Adventure 3D] WebGL context lost.");setSceneError("3D 图形上下文意外丢失，请刷新页面重试；如果反复出现，请把控制台错误发给我们。");};
+    const onContextRestored=()=>{console.info("[Adventure 3D] WebGL context restored; refresh to rebuild the island scene.");setSceneError("3D 图形上下文已恢复，请刷新页面重新进入冒险岛。");};
+    canvas.addEventListener("webglcontextlost",onContextLost,false);
+    canvas.addEventListener("webglcontextrestored",onContextRestored,false);
     let renderer:THREE.WebGLRenderer;
     try{renderer=new THREE.WebGLRenderer({canvas,antialias:true});}
-    catch{queueMicrotask(()=>setSceneError("当前浏览器无法启动 3D 画面，请更新浏览器或开启硬件加速。"));return;}
+    catch(error){
+      console.error("[Adventure 3D] WebGLRenderer initialization failed:",error);
+      const detail=error instanceof Error?error.message:String(error);
+      queueMicrotask(()=>setSceneError(`3D 初始化失败：${detail}。请打开浏览器控制台查看完整错误。`));
+      return()=>{canvas.removeEventListener("webglcontextlost",onContextLost);canvas.removeEventListener("webglcontextrestored",onContextRestored);};
+    }
     renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.shadowMap.enabled=true;
     renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor(0x9bd5ee);
     const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bd5ee);scene.fog=new THREE.Fog(0x9bd5ee,36,80);
@@ -200,7 +209,7 @@ export function AdventureWorld(){
     const sceneCanvas=canvas as HTMLCanvasElement & {setDecorationVisible?:(id:string|null)=>void;getVisibleDecorationId?:()=>string|null};
     sceneCanvas.setDecorationVisible=(id)=>{decorationGroups.forEach((group,key)=>{group.visible=key===id;});};
     sceneCanvas.getVisibleDecorationId=()=>[...decorationGroups].find(([,group])=>group.visible)?.[0]??null;
-    return()=>{cancelAnimationFrame(raf);observer.disconnect();canvas.removeEventListener("pointerdown",onPointer);window.removeEventListener("ke-adventure-move-to",onMove);window.removeEventListener("keydown",down);window.removeEventListener("keyup",up);window.removeEventListener("blur",blur);scene.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();const m=o.material;if(Array.isArray(m))m.forEach(v=>v.dispose());else m.dispose();}else if(o instanceof THREE.Sprite){o.material.map?.dispose();o.material.dispose();}});renderer.forceContextLoss();renderer.dispose();};
+    return()=>{cancelAnimationFrame(raf);observer.disconnect();canvas.removeEventListener("webglcontextlost",onContextLost);canvas.removeEventListener("webglcontextrestored",onContextRestored);canvas.removeEventListener("pointerdown",onPointer);window.removeEventListener("ke-adventure-move-to",onMove);window.removeEventListener("keydown",down);window.removeEventListener("keyup",up);window.removeEventListener("blur",blur);scene.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();const m=o.material;if(Array.isArray(m))m.forEach(v=>v.dispose());else m.dispose();}else if(o instanceof THREE.Sprite){o.material.map?.dispose();o.material.dispose();}});renderer.forceContextLoss();renderer.dispose();};
   },[]);
   useEffect(()=>{const canvas=canvasRef.current as (HTMLCanvasElement & {setPetVisible?:(id:string)=>void})|null;canvas?.setPetVisible?.(petId);},[petId]);
   useEffect(()=>{const canvas=canvasRef.current as (HTMLCanvasElement & {setDecorationVisible?:(id:string|null)=>void})|null;canvas?.setDecorationVisible?.(equippedDecorationId);},[equippedDecorationId]);
