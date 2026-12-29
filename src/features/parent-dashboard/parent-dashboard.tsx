@@ -12,9 +12,12 @@ const PROFILE_KEY = "ke-english.player-profile.v1";
 import { projectVocabularyMastery } from "@/game/mastery";
 import { EMPTY_PROGRESS, getProgressSnapshot, getServerProgressSnapshot, saveProgress, subscribeProgress } from "@/game/progress";
 import { useSyncExternalStore } from "react";
+import { clearEquippedDecoration, getEquippedDecorationSnapshot, getOwnedDecorationIds, getServerEquippedDecorationSnapshot, MARKET_DECORATIONS, subscribeEquippedDecoration } from "@/game/decorations";
 
 export function ParentDashboard() {
   const progress = useSyncExternalStore(subscribeProgress, getProgressSnapshot, getServerProgressSnapshot);
+  const equippedDecorationId = useSyncExternalStore(subscribeEquippedDecoration, getEquippedDecorationSnapshot, getServerEquippedDecorationSnapshot);
+  const ownedDecorationIds = getOwnedDecorationIds(progress);
   const [answer, setAnswer] = useState("");
   const [unlocked, setUnlocked] = useState(false);
   const [notice, setNotice] = useState("");
@@ -40,6 +43,7 @@ export function ParentDashboard() {
       storage: "This browser only; not cloud-synced.",
       progress,
       vocabularyMastery: mastery,
+      decorationCollection: { ownedDecorationIds, equippedDecorationId },
       playerProfile: (() => { try { return JSON.parse(window.localStorage.getItem(PROFILE_KEY) ?? "null"); } catch { return null; } })(),
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
@@ -58,6 +62,7 @@ export function ParentDashboard() {
     const confirmed = window.confirm("确定清除此浏览器中保存的全部学习记录吗？此操作无法撤销。如需保留，请先导出备份。");
     if (!confirmed) return;
     saveProgress({ ...EMPTY_PROGRESS, learningEvents: [], walletTransactions: [], ownedPetIds: [] });
+    clearEquippedDecoration();
     try { window.localStorage.removeItem(PROFILE_KEY); } catch { /* Continue clearing the learning ledger. */ }
     window.dispatchEvent(new Event("ke-english-player-profile"));
     setNotice("此浏览器中的学习记录和角色资料已清除。");
@@ -115,6 +120,11 @@ export function ParentDashboard() {
       <section className="parent-panel">
         <h2>已领养的伙伴</h2>
         <p>{progress.ownedPetIds.length ? COMPANIONS.filter((pet) => progress.ownedPetIds.includes(pet.id)).map((pet) => `${pet.emoji} ${pet.name}`).join(" · ") : "还没有领养伙伴。"}</p>
+      </section>
+      <section className="parent-panel">
+        <h2>市集装饰收藏</h2>
+        <p>{ownedDecorationIds.length ? MARKET_DECORATIONS.filter((item) => ownedDecorationIds.includes(item.id)).map((item) => item.emoji + " " + item.name).join(" · ") : "还没有解锁市集装饰。"}</p>
+        <p className="parent-note">当前装备：{MARKET_DECORATIONS.find((item) => item.id === equippedDecorationId)?.name ?? "尚未装备"}</p>
       </section>
       <section className="parent-panel parent-data">
         <h2>家庭数据管理</h2>
