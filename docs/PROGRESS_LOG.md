@@ -147,3 +147,11 @@ These fixes need a fresh full CI run on the latest main SHA before being conside
 - Browser smoke tests run [52479561589](https://github.com/zsl-007/ke_english/actions/runs/52479561589): **success**; E2E job completed successfully (desktop Chromium and Pixel 5 mobile project).
 - The continuation changes recorded above are therefore verified on the exact latest main SHA: pet-adoption seed only initializes an empty browser store; equipped market decoration visibility is asserted against the actual Three.js decoration group; parent export/clear decoration assertions remain covered by the existing dashboard E2E.
 - Acceptance invitation is now appropriate for this scoped continuation. This is not a claim that the entire product roadmap is complete: npm lockfile/CI reproducibility, broader accessibility and real-device validation, deeper NPC/parrot-post flows, and further parent reporting remain follow-up work.
+
+
+## 2026-12-29 — Diagnose browser-specific Three.js startup failures
+
+- User-provided Edge `about:gpu` reports hardware-accelerated WebGL; a separate page-console probe successfully created a WebGL 2.0 context (`WebGL 2.0 (OpenGL ES 3.0 Chromium)`). This rules out a blanket lack of WebGL2 support, but does not prove that Three.js renderer construction or the full scene succeeds.
+- The earlier suggested dynamic import path was Vite-specific and returned 404 under this Next.js app; it was not a valid Three.js test and is explicitly excluded from diagnosis.
+- `a11c280a948ae34dca8c70213767a39d98ce419e` — replace the generic “enable hardware acceleration” message with the actual `WebGLRenderer` initialization exception in the UI and console; add WebGL context-lost/restored diagnostics and listener cleanup.
+- Verification is pending on this commit. Ask the user to pull the commit, restart/reload the app, and share the exact new 3D error text plus console stack if initialization still fails. Do not claim a root cause until the real exception is observed.
