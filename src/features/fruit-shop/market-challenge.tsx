@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { FRUITS } from "@/content/fruits";
 import { MARKET_CHALLENGES } from "@/content/market-challenges";
 import { adjustMarketQuantity, getMarketCartTotal, getMarketExpectedTotal, getMarketChangeChoices, getMarketChangeDue, isMarketCartCorrect, marketChangeIsCorrect, marketItemIsCorrect, type MarketCart } from "@/game/market-challenge";
-import { awardActivityReward, getProgressSnapshot, recordAttempt, saveProgress } from "@/game/progress";
+import { awardActivityReward, getProgressSnapshot, getServerProgressSnapshot, recordAttempt, saveProgress, subscribeProgress } from "@/game/progress";
 import { getCompletedMarketOrderIds, getMarketShiftByChallenge, getMarketShiftProgress, MARKET_SHIFTS } from "@/game/market-shift";
 
 const REWARD = 5;
 
 export function MarketChallenge() {
-  const [challengeIndex, setChallengeIndex] = useState(0);
+  const [selectedChallengeIndex, setSelectedChallengeIndex] = useState<number | null>(null);
   const [cart, setCart] = useState<MarketCart>({});
   const [selectedChange, setSelectedChange] = useState<number | null>(null);
   const [attempts, setAttempts] = useState(0);
@@ -18,14 +18,10 @@ export function MarketChallenge() {
   const [completed, setCompleted] = useState(false);
   const [showCaption, setShowCaption] = useState(false);
   const [feedback, setFeedback] = useState("先听完整采购单，再把正确的水果和数量放进篮子。");
-  const [completedOrderIds, setCompletedOrderIds] = useState<string[]>([]);
-  useEffect(() => {
-    const saved = getProgressSnapshot();
-    const completedIds = getCompletedMarketOrderIds(saved);
-    setCompletedOrderIds([...completedIds]);
-    const firstIncomplete = MARKET_CHALLENGES.findIndex((item) => !completedIds.has(item.id));
-    setChallengeIndex(firstIncomplete < 0 ? MARKET_CHALLENGES.length - 1 : firstIncomplete);
-  }, []);
+  const progress = useSyncExternalStore(subscribeProgress, getProgressSnapshot, getServerProgressSnapshot);
+  const completedOrderIds = getCompletedMarketOrderIds(progress);
+  const firstIncompleteIndex = MARKET_CHALLENGES.findIndex((item) => !completedOrderIds.has(item.id));
+  const challengeIndex = selectedChallengeIndex ?? (firstIncompleteIndex < 0 ? MARKET_CHALLENGES.length - 1 : firstIncompleteIndex);
   const sessionId = useRef<string | null>(null);
   const challenge = MARKET_CHALLENGES[challengeIndex];
   const currentShift = getMarketShiftByChallenge(challenge.id) ?? MARKET_SHIFTS[0];
@@ -84,7 +80,6 @@ export function MarketChallenge() {
         shiftBonusAwarded = nextProgress.walletTransactions.length > before;
       }
       saveProgress(nextProgress);
-      setCompletedOrderIds([...nextCompletedIds]);
       setAttempts(nextAttempts);
       setCompleted(true);
       setFeedback(shiftBonusAwarded
@@ -110,7 +105,7 @@ export function MarketChallenge() {
   }
 
   function nextChallenge() {
-    setChallengeIndex((index) => (index + 1) % MARKET_CHALLENGES.length);
+    setSelectedChallengeIndex((index) => ((index ?? challengeIndex) + 1) % MARKET_CHALLENGES.length);
     setCart({});
     setSelectedChange(null);
     setAttempts(0);
