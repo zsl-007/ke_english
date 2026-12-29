@@ -140,6 +140,34 @@ export function recordAttempt(
   };
 }
 
+
+export function awardActivityReward(
+  progress: PlayerProgress,
+  reward: number,
+  referenceId: string,
+  createdAt = new Date().toISOString(),
+): PlayerProgress {
+  if (!referenceId || !Number.isSafeInteger(reward) || reward <= 0) return progress;
+  const transactionId = `activity_reward:${referenceId}`;
+  if (progress.walletTransactions.some((item) =>
+    item.id === transactionId || (item.type === "activity_reward" && item.referenceId === referenceId)
+  )) return progress;
+  const nextBalance = progress.coins + reward;
+  if (!Number.isSafeInteger(nextBalance)) return progress;
+  const transaction: WalletTransaction = {
+    id: transactionId,
+    amount: reward,
+    type: "activity_reward",
+    referenceId,
+    createdAt,
+  };
+  return {
+    ...progress,
+    coins: nextBalance,
+    walletTransactions: [...progress.walletTransactions, transaction],
+  };
+}
+
 let cachedRaw: string | null | undefined;
 let cachedProgress: PlayerProgress = EMPTY_PROGRESS;
 

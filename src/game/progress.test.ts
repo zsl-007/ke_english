@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EMPTY_PROGRESS, parseProgress, purchasePet, recordAttempt, type LearningEvent } from "./progress";
+import { awardActivityReward, EMPTY_PROGRESS, parseProgress, purchasePet, recordAttempt, type LearningEvent } from "./progress";
 
 const event: LearningEvent = {
   id: "order-1:attempt-1",
@@ -109,6 +109,16 @@ describe("player progress ledger", () => {
     expect(next.completedOrders).toBe(0);
     expect(parseProgress(JSON.stringify(next)).completedOrders).toBe(0);
     expect(parseProgress(JSON.stringify(next)).coins).toBe(3);
+  });
+
+  it("awards a non-learning milestone reward once without creating vocabulary evidence", () => {
+    const earned = awardActivityReward(EMPTY_PROGRESS, 10, "adventure:campaign:sunny-festival", event.createdAt);
+    expect(earned.coins).toBe(10);
+    expect(earned.completedOrders).toBe(0);
+    expect(earned.learningEvents).toHaveLength(0);
+    expect(earned.walletTransactions).toHaveLength(1);
+    expect(awardActivityReward(earned, 10, "adventure:campaign:sunny-festival", event.createdAt)).toBe(earned);
+    expect(parseProgress(JSON.stringify(earned)).coins).toBe(10);
   });
 
   it("round-trips valid data through JSON", () => {

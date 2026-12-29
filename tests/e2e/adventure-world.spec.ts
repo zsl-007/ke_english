@@ -8,3 +8,20 @@ test("3D island portals enter the existing learning locations",async({page})=>{
     await page.getByRole("button",{name:new RegExp("快速进入 "+location.name)}).click();
     await page.waitForURL("**"+location.path);
   }});
+
+test("the three NPC quests complete the island festival and award one bonus",async({page})=>{
+  test.setTimeout(90_000);
+  const tasks=[{npc:"Pip",answer:"我很开心"},{npc:"Rex",answer:"红色的苹果"},{npc:"Mimi",answer:"在树旁边"}];
+  for(const task of tasks){
+    await page.goto("/adventure");
+    await expect(page.getByRole("heading",{name:"奇趣英语岛 · 3D 冒险"})).toBeVisible();
+    await page.getByRole("button",{name:new RegExp("前往 "+task.npc)}).first().click();
+    await expect(page.getByRole("button",{name:new RegExp("与 "+task.npc+" 对话") })).toBeVisible({timeout:12000});
+    await page.getByRole("button",{name:new RegExp("与 "+task.npc+" 对话") }).click();
+    await page.getByRole("button",{name:task.answer}).click();
+    await expect(page.getByText(/任务完成/)).toBeVisible();
+    await page.getByRole("button",{name:"关闭对话"}).click();
+  }
+  await expect(page.getByText("水果节准备完成！额外 10 枚庆典金币已领取。")).toBeVisible();
+  await expect(page.getByText("🪙 25 金币")).toBeVisible();
+});

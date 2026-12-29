@@ -5,3 +5,16 @@ export const ADVENTURE_QUESTS:AdventureQuest[]=[
 {id:"mimi-direction",npcId:"mimi",npcName:"Mimi",greeting:"Welcome to my little garden!",prompt:"The flower is next to the tree. Where is it?",promptZh:"花朵在树旁边。它在哪里？",hint:"next to 表示“在……旁边”。",choices:["Beside the tree","Under the water","Behind the mountain"],choiceTranslations:["在树旁边","在水下","在山后面"],answer:"Beside the tree",vocabularyId:"world_next_to",reward:5}];
 export function isAdventureAnswerCorrect(quest:AdventureQuest,answer:string){return quest.choices.includes(answer)&&answer===quest.answer;}
 export function getAdventureQuest(id:string){return ADVENTURE_QUESTS.find(q=>q.id===id);}
+
+export const ADVENTURE_CAMPAIGN_ORDER_ID = "adventure:campaign:sunny-festival";
+export const ADVENTURE_CAMPAIGN_REWARD = 10;
+
+export function getAdventureCampaignStatus(completedQuestIds: readonly string[]) {
+  const completed = new Set(completedQuestIds);
+  const completedCount = ADVENTURE_QUESTS.filter((quest) => completed.has(quest.id)).length;
+  return {
+    completedCount,
+    total: ADVENTURE_QUESTS.length,
+    complete: completedCount === ADVENTURE_QUESTS.length,
+  };
+}
