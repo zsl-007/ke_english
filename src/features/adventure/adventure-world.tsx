@@ -57,8 +57,6 @@ export function AdventureWorld(){
   const [nearbyInvitation,setNearbyInvitation]=useState<string|null>(null);
   const [collectedInvitations,setCollectedInvitations]=useState<string[]>([]);
   const collectedInvitationsRef=useRef<string[]>([]);
-  const [nearbyInvitation,setNearbyInvitation]=useState<string|null>(null);
-  const [collectedInvitations,setCollectedInvitations]=useState<string[]>([]);
   const [quest,setQuest]=useState<AdventureQuest|null>(null);
   const [feedback,setFeedback]=useState("");
   const [attempts,setAttempts]=useState(0);
@@ -69,7 +67,6 @@ export function AdventureWorld(){
   const progress=useSyncExternalStore(subscribeProgress,getProgressSnapshot,getServerProgressSnapshot);
   useEffect(()=>{questOpenRef.current=Boolean(quest);},[quest]);
   useEffect(()=>{try{const raw=window.localStorage.getItem("ke-english.invitation-hunt.v1");if(raw){const parsed:unknown=JSON.parse(raw);if(Array.isArray(parsed)){const restored=[...new Set(parsed.filter((id):id is string=>typeof id==="string"&&INVITATION_ITEMS.some(item=>item.id===id)))];collectedInvitationsRef.current=restored;setCollectedInvitations(restored);}}}catch{/* The hunt remains playable for this session. */}},[]);
-  useEffect(()=>{try{const raw=window.localStorage.getItem("ke-english.invitation-hunt.v1");if(raw){const parsed:unknown=JSON.parse(raw);if(Array.isArray(parsed))setCollectedInvitations([...new Set(parsed.filter((id):id is string=>typeof id==="string"&&INVITATION_ITEMS.some(item=>item.id===id)))]);}}catch{/* The hunt remains playable for this session. */}},[]);
   useEffect(()=>{const listener=(event:Event)=>{const id=(event as CustomEvent<string>).detail;if(!INVITATION_ITEMS.some(item=>item.id===id))return;setCollectedInvitations(current=>{if(current.includes(id))return current;const next=[...current,id];collectedInvitationsRef.current=next;try{window.localStorage.setItem("ke-english.invitation-hunt.v1",JSON.stringify(next));}catch{/* Keep the current session playable. */}return next;});};window.addEventListener("ke-adventure-collect",listener);return()=>window.removeEventListener("ke-adventure-collect",listener);},[]);
   useEffect(()=>()=>{if("speechSynthesis" in window)window.speechSynthesis.cancel();},[]);
 
