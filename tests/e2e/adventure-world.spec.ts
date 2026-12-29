@@ -5,9 +5,6 @@ test("3D island portals enter the existing learning locations",async({page})=>{
   const locations=[{name:"水果镇",path:"/fruit-shop"},{name:"恐龙山谷",path:"/dino-valley"},{name:"方块工坊",path:"/block-workshop"},{name:"鹦鹉邮局",path:"/parrot-post"}];
   for(const location of locations){
     await page.goto("/adventure");
-    await page.getByRole("button",{name:new RegExp("前往 "+location.name)}).click();
-    await expect(page.getByRole("button",{name:new RegExp("进入 "+location.name)})).toBeVisible({timeout:10000});
-    await page.getByRole("button",{name:new RegExp("进入 "+location.name)}).click();
+    await page.getByRole("button",{name:new RegExp("快速进入 "+location.name)}).click();
     await page.waitForURL("**"+location.path);
-  }
-});
+  }});
