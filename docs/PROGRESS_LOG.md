@@ -2,6 +2,31 @@
 
 All times use Asia/Shanghai. This file records verified repository state, not intentions.
 
+## 2026-12-29 — Full shift and continuous NPC verification
+
+### Verified CI
+
+- Commit `458c7a165bdc72a3d24e0a32a800c84eab4ffb0a`: Browser smoke tests run `52468083762` passed; Quality checks run `52468083813` passed.
+- The continuous three-NPC desktop/mobile browser flow now waits for the dialog to close before moving to the next NPC. The previous desktop timeout no longer reproduces in this CI run.
+- Quality workflow completed dependency audit, lint, TypeScript, unit tests and production build successfully.
+
+### Additional regression coverage
+
+- `705937d0ff168795d3b1c765277fc8f53b01a594` — extend the full morning-shift browser test to revisit Fruit Shop after completion and assert the 23-coin balance and single shift-bonus transaction remain unchanged.
+- The full-shift test exercises three orders, refreshes between orders, validates each stable order reference, checks the one-time 8-coin shift bonus, then reloads and revisits the shop. Playwright runs this spec in desktop Chromium and Pixel 5 mobile projects.
+- CI for `705937d...` is pending at the time of this entry; do not treat the new revisit assertion as verified until both workflows finish.
+
+### Product accuracy
+
+- `e11606a...` removed unsupported claims that shift completion unlocks usable decorations. Decoration IDs remain catalog metadata only; there is still no player-facing decoration inventory/equip system. Do not announce decoration unlocks.
+
+### Remaining work
+
+1. Verify both workflows for `705937d...`.
+2. Continue checking shift progression and mobile interaction behavior.
+3. Add a reproducible npm lockfile before switching CI to `npm ci`; no lockfile has been generated/committed yet.
+4. Do not send formal acceptance invitation until the latest full CI and all key flows are green.
+
 ## 2026-12-29 — Fruit market shift progression and handoff preparation
 
 ### Implemented and committed
