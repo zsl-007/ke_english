@@ -83,6 +83,14 @@ test("parrot post includes richer real-life reply scenarios", async ({ page }) =
     { situation: "你和 Pip 找回了丢失的邀请函。你想告诉 Pip 自己很开心。", prompt: "You and Pip found the missing invitation. Tell Pip how you feel about the good news.", answer: "I am happy!" },
     { situation: "Mimi 问你今天怎么样。你感觉很好，想回答她。", prompt: "Mimi asks, “How are you today?” You feel well and want to answer her.", answer: "I am fine!" },
   ];
+  const openingReplies = ["Hello!", "Goodbye!", "Thank you!", "Please.", "Sorry!", "How are you?", "I am happy!", "I am fine!"];
+  for (const reply of openingReplies) {
+    await page.getByRole("button", { name: "显示题目" }).click();
+    await page.getByRole("button", { name: reply, exact: true }).click();
+    await expect(page.getByText(/回信送达/)).toBeVisible();
+    await page.getByRole("button", { name: "下一封邮件" }).click();
+  }
+
   for (let index = 0; index < scenarios.length; index += 1) {
     const scenario = scenarios[index];
     await expect(page.getByText(scenario.situation)).toBeVisible();
