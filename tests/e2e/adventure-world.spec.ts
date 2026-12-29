@@ -104,3 +104,20 @@ test("parrot post includes richer real-life reply scenarios", async ({ page }) =
     }
   }
 });
+
+
+test("equipped market decoration is rendered in the 3D island scene", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("ke-english.progress.v1", JSON.stringify({
+      version: 1, coins: 8, completedOrders: 0, learningEvents: [],
+      walletTransactions: [{ id: "activity_reward:market-shift:morning-rush", amount: 8, type: "activity_reward", referenceId: "market-shift:morning-rush", createdAt: "2026-12-29T00:00:00.000Z" }],
+      ownedPetIds: [],
+    }));
+    localStorage.setItem("ke-english.equipped-decoration.v1", "market_awning_sunrise");
+  });
+  await page.goto("/adventure");
+  await expect(page.getByText("已在水果镇布置：晨光遮阳棚")).toBeVisible();
+  await expect.poll(() => page.locator("canvas").evaluate((canvas) =>
+    (canvas as HTMLCanvasElement & { getVisibleDecorationId?: () => string | null }).getVisibleDecorationId?.() ?? null
+  )).toBe("market_awning_sunrise");
+});
