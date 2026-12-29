@@ -27,7 +27,6 @@ export function MarketChallenge() {
     setChallengeIndex(firstIncomplete < 0 ? MARKET_CHALLENGES.length - 1 : firstIncomplete);
   }, []);
   const sessionId = useRef<string | null>(null);
-  const runIndex = useRef(0);
   const challenge = MARKET_CHALLENGES[challengeIndex];
   const currentShift = getMarketShiftByChallenge(challenge.id) ?? MARKET_SHIFTS[0];
   const shiftProgress = getMarketShiftProgress(currentShift, new Set(completedOrderIds));
@@ -63,7 +62,7 @@ export function MarketChallenge() {
     for (const item of challenge.items) {
       const itemCorrect = marketItemIsCorrect(challenge, item.fruitId, cart[item.fruitId] ?? 0);
       nextProgress = recordAttempt(nextProgress, {
-        id: `${orderId}:line:${item.fruitId}:attempt:${nextAttempts}`,
+        id: `${sessionId.current}:${orderId}:line:${item.fruitId}:attempt:${nextAttempts}`,
         orderId,
         vocabularyId: item.fruitId,
         selectedVocabularyId: `${item.fruitId}:quantity:${cart[item.fruitId] ?? 0}`,
@@ -111,7 +110,6 @@ export function MarketChallenge() {
   }
 
   function nextChallenge() {
-    runIndex.current += 1;
     setChallengeIndex((index) => (index + 1) % MARKET_CHALLENGES.length);
     setCart({});
     setSelectedChange(null);
