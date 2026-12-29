@@ -6,7 +6,7 @@ A gentle, game-based English learning world for children. 奇趣英语岛 now ha
 
 - The world hub, local player profile, companion collection, and event-backed adventure quests are in place.
 - Playable locations: /fruit-shop (fruit shop listening, multi-item shopping and budget planning), /dino-valley (dinosaur valley listening and item search), /block-workshop (color-and-shape block building), and /parrot-post (contextual greetings and polite replies with Pip).
-- 水果镇的 12 个采购挑战包含商品单价、购物预算、购物篮总价和超支反馈；挑战同时练习英语信息理解与基础数量规划。
+- 水果镇的 12 个采购挑战包含多商品、单价、购物预算、购物篮总价与准确找零；当前正在完善 4 个连续营业班次（每班 3 单）和可验证的里程碑奖励。
 - Learning evidence is tracked across locations, with mastery and spaced review; mistakes never remove coins or progress.
 - `/adventure` is the first playable Three.js 3D island: free movement, click-to-move, nearby NPC interaction, three English quests connected by the Sunny Fruit Festival story goal, a one-time 10-coin campaign milestone, and selectable pet followers. Campaign milestone rewards use wallet transactions without creating fake vocabulary-learning events. The island currently uses procedural geometry, not final character/environment assets.
 - Local-first; no account, ads, analytics trackers, or AI API required.
@@ -51,7 +51,7 @@ Open http://localhost:3000.
 
 ## Documentation
 
-- [World design blueprint](./docs/WORLD_DESIGN.md)
+- [Agent handoff guide](./docs/AGENT_HANDOFF.md)\n- [Development progress log](./docs/PROGRESS_LOG.md)\n- [World design blueprint](./docs/WORLD_DESIGN.md)
 - [Age 9 gameplay revamp](./docs/AGE_9_GAMEPLAY_REVAMP.md)
 - [Product design](./docs/PRODUCT_DESIGN.md)
 - [Game design](./docs/GAME_DESIGN.md)
