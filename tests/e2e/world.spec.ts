@@ -42,6 +42,8 @@ test("world quests reflect learning and companion progress", async ({ page }) =>
 
 test("player can adopt a pet with coins and choose it as a 3D travel companion", async ({ page }) => {
   await page.addInitScript(() => {
+    // Seed only once: addInitScript runs again on each full-page navigation.
+    if (localStorage.getItem("ke-english.progress.v1")) return;
     localStorage.setItem("ke-english.progress.v1", JSON.stringify({
       version: 1, coins: 23, completedOrders: 0, learningEvents: [],
       walletTransactions: [{ id: "activity_reward:test-seed", amount: 23, type: "activity_reward", referenceId: "test-seed", createdAt: "2026-12-29T00:00:00.000Z" }],
