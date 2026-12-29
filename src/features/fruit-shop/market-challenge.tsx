@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { FRUITS } from "@/content/fruits";
 import { MARKET_CHALLENGES } from "@/content/market-challenges";
 import { adjustMarketQuantity, getMarketCartTotal, getMarketExpectedTotal, getMarketChangeChoices, getMarketChangeDue, isMarketCartCorrect, marketChangeIsCorrect, marketItemIsCorrect, type MarketCart } from "@/game/market-challenge";
-import { getProgressSnapshot, recordAttempt, saveProgress } from "@/game/progress";
+import { awardActivityReward, getProgressSnapshot, recordAttempt, saveProgress } from "@/game/progress";
+import { getCompletedMarketOrderIds, getMarketShiftByChallenge, getMarketShiftProgress, MARKET_SHIFTS } from "@/game/market-shift";
 
 const REWARD = 5;
 
@@ -17,9 +18,19 @@ export function MarketChallenge() {
   const [completed, setCompleted] = useState(false);
   const [showCaption, setShowCaption] = useState(false);
   const [feedback, setFeedback] = useState("先听完整采购单，再把正确的水果和数量放进篮子。");
+  const [completedOrderIds, setCompletedOrderIds] = useState<string[]>([]);
+  useEffect(() => {
+    const saved = getProgressSnapshot();
+    const completedIds = getCompletedMarketOrderIds(saved);
+    setCompletedOrderIds([...completedIds]);
+    const firstIncomplete = MARKET_CHALLENGES.findIndex((item) => !completedIds.has(item.id));
+    setChallengeIndex(firstIncomplete < 0 ? MARKET_CHALLENGES.length - 1 : firstIncomplete);
+  }, []);
   const sessionId = useRef<string | null>(null);
   const runIndex = useRef(0);
   const challenge = MARKET_CHALLENGES[challengeIndex];
+  const currentShift = getMarketShiftByChallenge(challenge.id) ?? MARKET_SHIFTS[0];
+  const shiftProgress = getMarketShiftProgress(currentShift, new Set(completedOrderIds));
   const cartTotal = getMarketCartTotal(challenge, cart);
   const remainingBudget = challenge.budget - cartTotal;
   const changeChoices = getMarketChangeChoices(challenge);
@@ -45,7 +56,7 @@ export function MarketChallenge() {
     const changeCorrect = marketChangeIsCorrect(challenge, selectedChange);
     const correct = basketCorrect && changeCorrect;
     const overBudget = cartTotal > challenge.budget;
-    const orderId = `${sessionId.current}:market:${challenge.id}:${runIndex.current}`;
+    const orderId = `market-order:${challenge.id}`;
     const now = new Date().toISOString();
     let nextProgress = getProgressSnapshot();
 
@@ -63,13 +74,27 @@ export function MarketChallenge() {
       }, REWARD, "activity_reward", correct);
     }
 
-    saveProgress(nextProgress);
-    setAttempts(nextAttempts);
     if (correct) {
+      const nextCompletedIds = getCompletedMarketOrderIds(nextProgress);
+      nextCompletedIds.add(challenge.id);
+      const completedInShift = getMarketShiftProgress(currentShift, nextCompletedIds);
+      let shiftBonusAwarded = false;
+      if (completedInShift.isComplete) {
+        const before = nextProgress.walletTransactions.length;
+        nextProgress = awardActivityReward(nextProgress, currentShift.bonusCoins, `market-shift:${currentShift.id}`);
+        shiftBonusAwarded = nextProgress.walletTransactions.length > before;
+      }
+      saveProgress(nextProgress);
+      setCompletedOrderIds([...nextCompletedIds]);
+      setAttempts(nextAttempts);
       setCompleted(true);
-      setFeedback(`收银成功！采购单和找零都正确，获得 ${REWARD} 枚金币！`);
+      setFeedback(shiftBonusAwarded
+        ? `收银成功！获得 ${REWARD} 枚金币；${currentShift.title}全部完成，再获得 ${currentShift.bonusCoins} 枚金币并解锁装饰！`
+        : `收银成功！采购单和找零都正确，获得 ${REWARD} 枚金币！`);
       return;
     }
+    saveProgress(nextProgress);
+    setAttempts(nextAttempts);
     const nextHint = Math.min(2, hintLevel + 1);
     setHintLevel(nextHint);
     setFeedback(overBudget
@@ -105,6 +130,7 @@ export function MarketChallenge() {
       </div>
       <div className="market-mission-card">
         <div className="market-mission-top"><span>{challenge.chapter}</span><span>🪙 完成奖励 {REWARD}</span></div>
+        <div className="market-shift-progress" aria-label={`${currentShift.title}进度`}><strong>{currentShift.title}</strong><span>{currentShift.description}</span><span>今日订单 {shiftProgress.completedCount}/{shiftProgress.totalOrders} · 完成营业日额外奖励 {currentShift.bonusCoins} 金币与专属装饰</span></div>
         <p className="market-scene-copy">{challenge.scene}</p>
         <div className="market-order-actions">
           <button className="listen-button" onClick={speakOrder}>🔊 听采购单</button>
@@ -140,7 +166,7 @@ export function MarketChallenge() {
             : <button className="market-check-button" onClick={checkCart}>核对订单与找零</button>}
         </div>
       </div>
-      <p className="market-challenge-note">挑战重点：英语听力、数量信息、预算规划与简单减法。不限时，答错不扣金币；只有完成整笔交易才获得奖励。</p>
+      <p className="market-challenge-note">挑战重点：英语听力、数量信息、预算规划与简单减法。不限时，答错不扣金币；每位顾客的订单进度会保存在本机，完成整天营业可领取一次性金币和装饰奖励。</p>
     </section>
   );
 }
