@@ -8,7 +8,7 @@ A gentle, game-based English learning world for children. 奇趣英语岛 now ha
 - Playable locations: /fruit-shop (fruit shop listening, multi-item shopping and budget planning), /dino-valley (dinosaur valley listening and item search), /block-workshop (color-and-shape block building), and /parrot-post (contextual greetings and polite replies with Pip).
 - 水果镇的 12 个采购挑战包含商品单价、购物预算、购物篮总价和超支反馈；挑战同时练习英语信息理解与基础数量规划。
 - Learning evidence is tracked across locations, with mastery and spaced review; mistakes never remove coins or progress.
-- `/adventure` is the first playable Three.js 3D island: free movement, click-to-move, nearby NPC interaction, three English quests, fixed coin rewards, and a selectable pet follower. The island currently uses procedural geometry, not final character/environment assets.
+- `/adventure` is the first playable Three.js 3D island: free movement, click-to-move, nearby NPC interaction, three English quests connected by the Sunny Fruit Festival story goal, a one-time 10-coin campaign milestone, and selectable pet followers. Campaign milestone rewards use wallet transactions without creating fake vocabulary-learning events. The island currently uses procedural geometry, not final character/environment assets.
 - Local-first; no account, ads, analytics trackers, or AI API required.
 
 ## Requirements

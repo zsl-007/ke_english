@@ -10,9 +10,11 @@ test("3D island portals enter the existing learning locations",async({page})=>{
   }});
 
 test("the three NPC quests complete the island festival and award one bonus",async({page})=>{
-  await page.goto("/adventure");
+  test.setTimeout(90_000);
   const tasks=[{npc:"Pip",answer:"我很开心"},{npc:"Rex",answer:"红色的苹果"},{npc:"Mimi",answer:"在树旁边"}];
   for(const task of tasks){
+    await page.goto("/adventure");
+    await expect(page.getByRole("heading",{name:"奇趣英语岛 · 3D 冒险"})).toBeVisible();
     await page.getByRole("button",{name:new RegExp("前往 "+task.npc)}).first().click();
     await expect(page.getByRole("button",{name:new RegExp("与 "+task.npc+" 对话") })).toBeVisible({timeout:12000});
     await page.getByRole("button",{name:new RegExp("与 "+task.npc+" 对话") }).click();
