@@ -30,7 +30,7 @@ Do not reduce this to a worksheet or a sequence of trivial multiple-choice quizz
 |---|---|---|
 | `/` | 奇趣英语岛 hub, player profile, location cards, quests, companion collection | Implemented |
 | `/adventure` | Three.js free-roam island, NPC quests, portals, companion follower, invitation hunt | First playable version |
-| `/fruit-shop` | Fruit ordering, multi-item basket, unit prices, budget and exact change | 12 challenges; shift progression in progress |
+| `/fruit-shop` | Fruit ordering, multi-item basket, unit prices, budget and exact change | 12 challenges across 4 persistent shifts; first shift E2E verified |
 | `/dino-valley` | Listen to dinosaur requests and find objects | Playable |
 | `/block-workshop` | Listen to color + shape instructions and build | Playable |
 | `/parrot-post` | Contextual greetings, polite replies and short messages | Playable; 16 scenarios |
@@ -65,7 +65,7 @@ Do not reduce this to a worksheet or a sequence of trivial multiple-choice quizz
 - Market shift bonus references use `market-shift:<shift-id>`, making the bonus idempotent.
 - A completed market order is currently persisted via its successful activity reward transaction; the 3-order shift catalog is in `src/game/market-shift.ts`.
 
-Important: a shift's `decorationId` is catalog metadata only at this point. The decoration reward is mentioned in UI copy, but a user-facing decoration inventory/equip surface is not yet implemented. Do not claim decorations are unlocked/usable until that system exists. Either implement it end-to-end (including persistence, UI, export/clear, tests) or change the copy to describe only the coin milestone until then.
+Market decorations are implemented in `src/game/decorations.ts`: ownership derives from the one-time `market-shift:<shift-id>` wallet ledger entries; equip state is stored in `ke-english.equipped-decoration.v1`. The world hub shows locked/owned/equipped states, and the parent dashboard includes the collection in its export and clears equip state when local progress is cleared. The first morning-shift unlock/equip/reload path is covered by desktop + Pixel 5 E2E. The equipped item is not yet rendered as a 3D prop in the Three.js island; that is the next product task.
 
 ## Development and verification
 
@@ -87,10 +87,10 @@ Current CI status must always be checked on GitHub Actions for the exact latest 
 
 ### Latest verification update (2026-12-29)
 
-- Commit `458c7a165bdc72a3d24e0a32a800c84eab4ffb0a`: Browser run `52468083762` and Quality run `52468083813` both passed. The continuous NPC navigation browser flow now explicitly waits for each dialog to close after answering, fixing the previously observed desktop timeout without weakening assertions.
-- Commit `705937d0ff168795d3b1c765277fc8f53b01a594` extends the full morning market shift test to revisit Fruit Shop after reload and recheck the 23-coin balance and exactly one shift bonus. Its CI is pending; verify before claiming this additional assertion passed.
-- The full market-shift test runs in desktop Chromium and Pixel 5 mobile emulation. It completes three orders with reloads between them, validates transaction references and the 8-coin bonus, then revisits the shop.
-- Decoration IDs are still metadata only. Unsupported decoration-unlock copy was removed in `e11606a177b0f1e548787b06742b941764c6c7e0`; do not advertise an inventory/equip feature until implemented.
+- Latest verified feature head: `3c4287c366fe02e4b3e4e8fbdf2db8a8ef222638`. Quality run `52471716445` passed (dependency audit, lint, typecheck, unit tests, production build); Browser run `52471716449` passed (desktop Chromium and Pixel 5 mobile).
+- The browser flow completes all three morning orders with reloads between them, checks stable wallet references and the one-time 8-coin shift bonus, revisits the shop, and confirms the first decoration unlock, equip action and equipped state after reload.
+- The continuous NPC navigation flow passed on the preceding verified feature head; the test waits for each dialog to close before navigating to the next NPC.
+- Decoration ownership derives from the market-shift reward ledger. Parent export includes the collection and equipped ID; clearing local progress clears the equipped ID. Parent export/clear decoration-specific browser assertions remain to be added.
 
 ## Current in-flight work (2026-12-29)
 
@@ -119,7 +119,7 @@ Those fixes were followed by a new CI run on `c540205...`, which exposed two add
 
 1. Poll latest CI runs; inspect job logs if either fails. Preserve meaningful assertions; do not delete tests or weaken them merely to get green.
 2. Add an end-to-end flow that completes all 3 orders in one shift, reloads mid-shift, verifies order progress, verifies exactly one shift bonus, and verifies no duplicate bonus after revisiting.
-3. Implement actual market decorations or remove premature “decoration unlocked” claims. If implemented, derive unlocks from `market-shift:<id>` wallet transactions (or a carefully versioned explicit inventory), add an owned/equipped UI, and include it in parent export/clear.
+3. Render the equipped market decoration in the Three.js island and add parent export/clear E2E assertions for decoration fields.
 4. Ensure shift selection guides the player to the next incomplete order after reload and that manual “next order” navigation cannot make progress misleading.
 5. Add package-lock and switch CI from `npm install` to `npm ci` only after validating the lockfile against Node 22/npm 10.
 6. Deepen parrot-post beyond isolated reply selection: authored multi-turn branching or message ordering, still bounded and safe.
