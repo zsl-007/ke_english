@@ -1,5 +1,13 @@
 # Development Progress Log
 
+## 2026-12-29 — Decoration feature CI verification and catalog integrity
+
+- Latest feature head `3c4287c366fe02e4b3e4e8fbdf2db8a8ef222638`: Quality run `52471716445` passed all steps (production dependency audit, lint, typecheck, unit tests, production build).
+- Same head: Browser run `52471716449` passed the desktop Chromium and Pixel 5 mobile Playwright suites, including the morning-shift decoration unlock, equip and reload-persistence flow.
+- Added a catalog integrity unit test to ensure all four decoration IDs map to their intended market shift IDs without duplicates. This test is in the current follow-up commit and will be validated by the next CI run.
+- Updated `docs/AGENT_HANDOFF.md` to remove obsolete claims that decorations are metadata-only and to record the exact verified CI runs.
+- Remaining decoration work: render the equipped item as a visible prop in the Three.js island; add parent export/clear E2E assertions; cover the remaining three shift unlock/equip paths.
+
 ## 2026-12-29 — Decoration collection and equip feature
 
 ### Verified baseline before this work
