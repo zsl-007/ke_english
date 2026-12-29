@@ -5,6 +5,7 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 import { COMPANIONS } from "@/content/companions";
 import { projectVocabularyMastery } from "@/game/mastery";
 import { getProgressSnapshot, getServerProgressSnapshot, purchasePet, saveProgress, subscribeProgress } from "@/game/progress";
+import { equipDecoration, getEquippedDecorationSnapshot, getOwnedDecorationIds, getServerEquippedDecorationSnapshot, MARKET_DECORATIONS, subscribeEquippedDecoration } from "@/game/decorations";
 
 const PROFILE_KEY = "ke-english.player-profile.v1";
 const AVATARS = ["🧑🏻‍🚀", "🧑🏽‍🌾", "👩🏻‍🚀", "🧒🏻", "🧑🏻‍🔬", "🧝🏻‍♀️"];
@@ -79,6 +80,8 @@ export function WorldHub() {
   const progress = useSyncExternalStore(subscribeProgress, getProgressSnapshot, getServerProgressSnapshot);
   const mastery = useMemo(() => projectVocabularyMastery(progress.learningEvents), [progress.learningEvents]);
   const profile = useSyncExternalStore(subscribePlayerProfile, getPlayerProfileSnapshot, getServerPlayerProfileSnapshot);
+  const equippedDecorationId = useSyncExternalStore(subscribeEquippedDecoration, getEquippedDecorationSnapshot, getServerEquippedDecorationSnapshot);
+  const ownedDecorationIds = getOwnedDecorationIds(progress);
   const [draftName, setDraftName] = useState(DEFAULT_PROFILE.name);
   const [draftAvatar, setDraftAvatar] = useState(DEFAULT_PROFILE.avatar);
   const [profileNotice, setProfileNotice] = useState("");
@@ -249,6 +252,30 @@ export function WorldHub() {
           })}
         </div>
         {notice && <p className="world-inline-notice" role="status">{notice}</p>}
+      </section>
+
+      <section className="world-collection-section" id="decorations">
+        <div className="world-section-heading">
+          <div><p className="world-section-kicker">经营成果，装点小小世界</p><h2>市集装饰收藏册</h2></div>
+          <span>已收集 {ownedDecorationIds.length} / {MARKET_DECORATIONS.length} 件</span>
+        </div>
+        <p className="world-decoration-intro">完成水果镇的完整营业班次，就能把特别装饰带回岛上。选择一件喜欢的装饰作为当前展示。</p>
+        <div className="world-decoration-grid">
+          {MARKET_DECORATIONS.map((decoration) => {
+            const owned = ownedDecorationIds.includes(decoration.id);
+            const equipped = equippedDecorationId === decoration.id;
+            return (
+              <article className={owned ? "world-decoration-card owned" : "world-decoration-card"} key={decoration.id}>
+                <span className="world-decoration-art" aria-hidden="true">{decoration.emoji}</span>
+                <div><h3>{decoration.name}</h3><p>{owned ? "已加入收藏册" : decoration.description}</p></div>
+                <button type="button" disabled={!owned || equipped} aria-pressed={equipped} onClick={() => {
+                  if (equipDecoration(getProgressSnapshot(), decoration.id)) setNotice("已装备：" + decoration.name);
+                }}>{!owned ? "完成营业班次解锁" : equipped ? "正在展示" : "装备装饰"}</button>
+              </article>
+            );
+          })}
+        </div>
+        {equippedDecorationId && <p className="world-inline-notice" role="status">当前展示：{MARKET_DECORATIONS.find((item) => item.id === equippedDecorationId)?.name}</p>}
       </section>
 
       <section className="world-learning-card">
