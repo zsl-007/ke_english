@@ -21,7 +21,7 @@ test("market challenge requires a multi-item basket, exact change and persists i
   await expect(page.getByLabel("5 枚金币")).toBeVisible();
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("ke-english.progress.v1") ?? "{}"));
   expect(saved.learningEvents.filter((event: { vocabularyId: string; correct: boolean }) => ["fruit_apple", "fruit_banana"].includes(event.vocabularyId) && event.correct)).toHaveLength(2);
-  expect(saved.walletTransactions.filter((item: { type: string; referenceId: string }) => item.type === "activity_reward" && item.referenceId.includes(":market:"))).toHaveLength(1);
+  expect(saved.walletTransactions.filter((item: { type: string; referenceId: string }) => item.type === "activity_reward" && item.referenceId.startsWith("market-order:"))).toHaveLength(1);
 
   await page.reload();
   await expect(page.getByLabel("5 枚金币")).toBeVisible();
