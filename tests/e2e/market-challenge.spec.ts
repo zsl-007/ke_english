@@ -74,3 +74,52 @@ test("market cashier gives a progressive hint when the basket is right but chang
   await expect(page.getByText(/找零 = 付款金额 - 商品总价/)).toBeVisible();
   await expect(page.getByLabel("0 枚金币")).toBeVisible();
 });
+
+
+test("a full market shift survives refresh and awards its shift bonus exactly once", async ({ page }) => {
+  await page.goto("/fruit-shop");
+  await expect(page.getByText(/早市开张/)).toBeVisible();
+
+  await fillFirstBasket(page);
+  await page.getByRole("button", { name: "找零 8 金币" }).click();
+  await page.getByRole("button", { name: "核对订单与找零" }).click();
+  await expect(page.getByText(/今日订单 1\/3/)).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByText("第二章 · 花园派对")).toBeVisible();
+  await expect(page.getByText(/今日订单 1\/3/)).toBeVisible();
+  for (const fruit of ["pear", "strawberry", "strawberry", "strawberry", "strawberry"]) {
+    await page.getByRole("button", { name: `增加 ${fruit}` }).click();
+  }
+  await page.getByRole("button", { name: "找零 6 金币" }).click();
+  await page.getByRole("button", { name: "核对订单与找零" }).click();
+  await expect(page.getByText(/今日订单 2\/3/)).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByText("第三章 · 果汁摊开张")).toBeVisible();
+  for (const fruit of ["orange", "orange", "orange", "mango", "mango"]) {
+    await page.getByRole("button", { name: `增加 ${fruit}` }).click();
+  }
+  await page.getByRole("button", { name: "找零 6 金币" }).click();
+  await page.getByRole("button", { name: "核对订单与找零" }).click();
+  await expect(page.getByText(/早市开张全部完成/)).toBeVisible();
+  await expect(page.getByText(/再获得 8 枚金币/)).toBeVisible();
+
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("ke-english.progress.v1") ?? "{}"));
+  const marketOrders = saved.walletTransactions.filter((item: { type: string; referenceId: string }) => item.type === "activity_reward" && item.referenceId.startsWith("market-order:"));
+  const shiftBonuses = saved.walletTransactions.filter((item: { type: string; referenceId: string }) => item.type === "activity_reward" && item.referenceId === "market-shift:morning-rush");
+  expect(marketOrders.map((item: { referenceId: string }) => item.referenceId)).toEqual([
+    "market-order:festival-picnic",
+    "market-order:garden-party",
+    "market-order:smoothie-stand",
+  ]);
+  expect(shiftBonuses).toHaveLength(1);
+  expect(saved.coins).toBe(33);
+
+  await page.reload();
+  await expect(page.getByText(/早市开张/)).toBeVisible();
+  const afterReload = await page.evaluate(() => JSON.parse(localStorage.getItem("ke-english.progress.v1") ?? "{}"));
+  expect(afterReload.walletTransactions.filter((item: { referenceId: string }) => item.referenceId === "market-shift:morning-rush")).toHaveLength(1);
+  await page.goto("/");
+  await expect(page.getByText("1 / 4 个准备任务")).toBeVisible();
+});
