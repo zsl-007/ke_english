@@ -83,7 +83,7 @@ export function MarketChallenge() {
       setAttempts(nextAttempts);
       setCompleted(true);
       setFeedback(shiftBonusAwarded
-        ? `收银成功！获得 ${REWARD} 枚金币；${currentShift.title}全部完成，再获得 ${currentShift.bonusCoins} 枚金币并解锁装饰！`
+        ? `收银成功！获得 ${REWARD} 枚金币；${currentShift.title}全部完成，再获得 ${currentShift.bonusCoins} 枚金币！`
         : `收银成功！采购单和找零都正确，获得 ${REWARD} 枚金币！`);
       return;
     }
@@ -159,7 +159,7 @@ export function MarketChallenge() {
             : <button className="market-check-button" onClick={checkCart}>核对订单与找零</button>}
         </div>
       </div>
-      <p className="market-challenge-note">挑战重点：英语听力、数量信息、预算规划与简单减法。不限时，答错不扣金币；每位顾客的订单进度会保存在本机，完成整天营业可领取一次性金币和装饰奖励。</p>
+      <p className="market-challenge-note">挑战重点：英语听力、数量信息、预算规划与简单减法。不限时，答错不扣金币；每位顾客的订单进度会保存在本机，完成整天营业可领取一次性金币奖励。</p>
     </section>
   );
 }
