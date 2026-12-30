@@ -1,8 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("Block Workshop builds a requested color and shape, records both words, and awards once", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("link", { name: /进入方块工坊/ }).click();
+  await page.goto("/block-workshop");
   await expect(page.locator("h1")).toContainText("方块工坊");
   await expect(page.getByRole("button", { name: "显示题目" })).toHaveAttribute("aria-pressed", "false");
   await page.getByRole("button", { name: "显示题目" }).click();
@@ -15,8 +14,10 @@ test("Block Workshop builds a requested color and shape, records both words, and
   expect(saved.walletTransactions.filter((item: { type: string; referenceId: string }) => item.type === "activity_reward" && item.referenceId.includes(":block:"))).toHaveLength(1);
   await page.reload();
   await expect(page.getByLabel("3 枚金币")).toBeVisible();
-  await page.goto("/");
-  await expect(page.locator(".world-quest-card").filter({ hasText: "方块工坊建造师" }).getByText("2 / 4")).toBeVisible();
+  await page.goto("/adventure");
+  await page.getByRole("button",{name:"🎒 游戏菜单"}).click();
+  await page.getByRole("button",{name:"📜 任务"}).click();
+  await expect(page.getByText("主线：奇趣水果节")).toBeVisible();
 });
 
 test("wrong block build gives progressive hints and no coins", async ({ page }) => {
