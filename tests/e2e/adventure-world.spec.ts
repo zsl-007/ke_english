@@ -6,12 +6,12 @@ test("all four learning locations open inside the 3D island stage and can return
   await page.goto("/adventure");
   for(const location of locations){
     await page.getByRole("button",{name:"🎒 游戏菜单"}).click();
-    await page.getByRole("button",{name:/地点/}).click();
+    await page.locator(".adventure-game-tabs button").filter({hasText:"地点"}).click();
     await page.locator(".adventure-panel-list > div").filter({hasText:location.name}).getByRole("button",{name:"进入"}).click();
     const frame=page.frameLocator(".adventure-location-overlay iframe");
     await expect(page.locator(".adventure-location-overlay")).toBeVisible();
     await expect(frame.getByRole("heading",{name:new RegExp(location.heading)})).toBeVisible();
-    await page.getByRole("button",{name:"返回3D冒险岛"}).click();
+    await page.getByRole("button",{name:/返回岛屿/}).click();
     await expect(page.locator(".adventure-location-overlay")).toHaveCount(0);
     await expect(page.getByRole("heading",{name:"奇趣英语岛 · 3D 冒险"})).toBeVisible();
   }
