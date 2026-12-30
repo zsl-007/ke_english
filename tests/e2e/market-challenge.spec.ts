@@ -140,7 +140,10 @@ test("a full market shift survives refresh and awards its shift bonus exactly on
   await page.goto("/adventure");
   await page.getByRole("button",{name:"🎒 游戏菜单"}).click();
   await page.getByRole("button",{name:"🎏 装饰"}).click();
-  await expect(page.getByRole("button", { name: "正在展示" })).toBeDisabled();
+  const awning = page.locator(".adventure-collection-grid article").filter({ hasText: "晨光遮阳棚" });
+  await expect(awning.getByRole("button", { name: "装备" })).toBeEnabled();
+  await awning.getByRole("button", { name: "装备" }).click();
+  await expect(awning.getByRole("button", { name: "正在展示" })).toBeDisabled();
   await page.reload();
   await expect(page.locator("canvas")).toBeVisible();
 });
