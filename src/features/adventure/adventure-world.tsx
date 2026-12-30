@@ -233,7 +233,7 @@ export function AdventureWorld(){
     <section className="adventure-heading"><div><p className="adventure-kicker">THREE.JS · FREE ROAM</p><h1>奇趣英语岛 · 3D 冒险</h1><p>走近岛上的朋友，听听他们需要什么帮助。</p></div><div className="adventure-controls-hint">电脑：W A S D / 方向键移动 · E 对话<br/>手机：使用屏幕左下角摇杆<br/>点击地面可以自由前往</div></section>
     <section className="adventure-stage"><canvas ref={canvasRef} aria-label="可探索的3D冒险世界"/>{sceneError&&<div className="adventure-scene-error" role="alert">{sceneError}</div>}
       <div className="adventure-scene-title">🏝️ <span><b>阳光中央岛</b><small>探索 · 交朋友 · 学英语</small>{equippedDecorationId&&<small>已装备：{MARKET_DECORATIONS.find(item=>item.id===equippedDecorationId)?.name}</small>}</span></div>
-      <button className="adventure-game-menu" onClick={()=>{setGamePanel(value=>value?null:"companions");setPanelNotice("");}} aria-expanded={Boolean(gamePanel)}>🎒 游戏菜单</button>
+      <button className="adventure-game-menu" onClick={()=>{setGamePanel("companions");setPanelNotice("");}} aria-expanded={Boolean(gamePanel)}>🎒 游戏菜单</button>
       {gamePanel&&<aside className="adventure-game-panel" aria-label="冒险游戏菜单">
         <div className="adventure-game-panel-head"><div><p className="adventure-kicker">ISLAND MENU</p><h2>我的冒险背包</h2></div><button onClick={()=>setGamePanel(null)} aria-label="关闭游戏菜单">×</button></div>
         <nav className="adventure-game-tabs" aria-label="游戏菜单分类">
