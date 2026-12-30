@@ -7,7 +7,7 @@ test("3D adventure world supports NPC quests",async({page})=>{await page.goto("/
 test("all four learning locations open inside the 3D island stage and can return",async({page})=>{
   test.setTimeout(90_000);
   const locations=[{name:"水果镇",path:"/fruit-shop",heading:"阳光水果店"},{name:"恐龙山谷",path:"/dino-valley",heading:"恐龙山谷"},{name:"方块工坊",path:"/block-workshop",heading:"方块工坊"},{name:"鹦鹉邮局",path:"/parrot-post",heading:"鹦鹉邮局"}];
-  await page.goto("/adventure");
+  await page.goto("/adventure");await waitForIslandReady(page);
   for(const location of locations){
     await page.getByRole("button",{name:"🎒 游戏菜单"}).click();
     const panel=page.locator(".adventure-game-panel");
@@ -28,7 +28,7 @@ test("the three NPC quests complete the island festival and award one bonus",asy
   test.setTimeout(90_000);
   const tasks=[{npc:"Pip",answer:"我很开心"},{npc:"Rex",answer:"红色的苹果"},{npc:"Mimi",answer:"在树旁边"}];
   for(const task of tasks){
-    await page.goto("/adventure");
+    await page.goto("/adventure");await waitForIslandReady(page);
     await expect(page.getByRole("heading",{name:"奇趣英语岛 · 3D 冒险"})).toBeVisible();
     await page.getByRole("button",{name:new RegExp("前往 "+task.npc)}).first().click();
     await expect(page.getByRole("button",{name:new RegExp("与 "+task.npc+" 对话") })).toBeVisible({timeout:12000});
@@ -45,7 +45,7 @@ test("the three NPC quests complete the island festival and award one bonus",asy
 });
 test("NPC navigation remains interactive when visiting all friends without reloading",async({page})=>{
   test.setTimeout(90_000);
-  await page.goto("/adventure");
+  await page.goto("/adventure");await waitForIslandReady(page);
   const tasks=[{npc:"Pip",answer:"我很开心"},{npc:"Rex",answer:"红色的苹果"},{npc:"Mimi",answer:"在树旁边"}];
   for(const task of tasks){
     await page.getByRole("button",{name:new RegExp("前往 "+task.npc)}).first().click();
@@ -65,7 +65,7 @@ test("NPC navigation remains interactive when visiting all friends without reloa
 
 test("Pip's lost invitation hunt can be collected, delivered, and restored",async({page})=>{
   test.setTimeout(120_000);
-  await page.goto("/adventure");
+  await page.goto("/adventure");await waitForIslandReady(page);
   await page.getByRole("button",{name:"🎒 游戏菜单"}).click();
   await page.locator(".adventure-game-tabs button").filter({hasText:"任务"}).click();
   const itemNames=["蓝色邀请函","黄色丝带","红色邮票"];
@@ -88,7 +88,7 @@ test("Pip's lost invitation hunt can be collected, delivered, and restored",asyn
   await page.getByRole("button",{name:"把物品交给 Pip · 领取 8 金币"}).click();
   await expect(page.getByText("邀请函已经修复并交给 Pip！谢谢你的帮忙。🎉")).toBeVisible();
   await expect(page.getByText("🪙 8 金币")).toBeVisible();
-  await page.goto("/adventure");
+  await page.goto("/adventure");await waitForIslandReady(page);
   await expect(page.getByRole("heading",{name:"奇趣英语岛 · 3D 冒险"})).toBeVisible();
   await page.getByRole("button",{name:"🎒 游戏菜单"}).click();
   const restoredPanel=page.locator(".adventure-game-panel");
@@ -144,7 +144,7 @@ test("equipped market decoration is rendered in the 3D island scene", async ({ p
     }));
     localStorage.setItem("ke-english.equipped-decoration.v1", "market_awning_sunrise");
   });
-  await page.goto("/adventure");
+  await page.goto("/adventure");await waitForIslandReady(page);
   await expect(page.getByText("已装备：晨光遮阳棚")).toBeVisible();
   await expect.poll(() => page.locator("canvas").evaluate((canvas) =>
     (canvas as HTMLCanvasElement & { getVisibleDecorationId?: () => string | null }).getVisibleDecorationId?.() ?? null
