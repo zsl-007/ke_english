@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 test("the root route enters the 3D island as the single game home", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveURL(/\/adventure$/);
+  await expect(page.locator(".adventure-shell")).toHaveAttribute("data-ready", "true", { timeout: 15000 });
   await expect(page.getByRole("heading", { name: "奇趣英语岛 · 3D 冒险" })).toBeVisible();
   await expect(page.getByLabel("可探索的3D冒险世界")).toBeVisible();
   await expect(page.getByRole("link", { name: "家长中心 ↗" })).toBeVisible();
@@ -28,6 +29,7 @@ test("companion adoption and follow selection stay inside the island and persist
   await page.getByLabel("选择跟随伙伴").selectOption("rabbit");
   await expect(page.getByText("Clover 正在 3D 岛屿中跟随你。")).toBeVisible();
   await page.reload();
+  await expect(page.locator(".adventure-shell")).toHaveAttribute("data-ready", "true", { timeout: 15000 });
   await page.getByRole("button", { name: "🎒 游戏菜单" }).click();
   await page.getByRole("button", { name: "🐾 伙伴" }).click();
   await expect(page.getByLabel("选择跟随伙伴")).toHaveValue("rabbit");
