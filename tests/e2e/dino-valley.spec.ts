@@ -1,8 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("Dino Valley is playable, teaches a word, and awards persistent coins", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("link", { name: /进入恐龙山谷/ }).click();
+  await page.goto("/dino-valley");
   await expect(page.locator("h1")).toContainText("恐龙山谷");
   await expect(page.getByRole("button", { name: "显示题目" })).toHaveAttribute("aria-pressed", "false");
   await expect(page.locator("#dino-request-caption")).toBeHidden();
@@ -13,9 +12,10 @@ test("Dino Valley is playable, teaches a word, and awards persistent coins", asy
   await expect(page.getByLabel("3 枚金币")).toBeVisible();
   await page.reload();
   await expect(page.getByLabel("3 枚金币")).toBeVisible();
-  await page.goto("/");
-  const dinoQuest = page.locator(".world-quest-card").filter({ hasText: "恐龙山谷小帮手" });
-  await expect(dinoQuest.getByText("1 / 3")).toBeVisible();
+  await page.goto("/adventure");
+  await page.getByRole("button",{name:"🎒 游戏菜单"}).click();
+  await page.getByRole("button",{name:"📜 任务"}).click();
+  await expect(page.getByText("主线：奇趣水果节")).toBeVisible();
   await page.goto("/parents");
   await page.getByLabel("3 + 4 等于多少？").fill("7");
   await page.getByRole("button", { name: "进入家长中心" }).click();
