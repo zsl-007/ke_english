@@ -103,6 +103,8 @@ function npcMesh(spec:typeof NPCS[number]){
   const label=labelSprite(spec.name);label.position.y=3.15;g.add(label);g.userData.npcId=spec.id;return g;
 }
 export function AdventureWorld(){
+  const [isReady,setIsReady]=useState(false);
+  useEffect(()=>setIsReady(true),[]);
   const canvasRef=useRef<HTMLCanvasElement>(null);
   const keys=useRef(new Set<string>());
   const joystick=useRef({x:0,y:0});
@@ -228,7 +230,7 @@ export function AdventureWorld(){
   useEffect(()=>{if(!campaignStatus.complete||campaignBonusEarned)return;const next=awardActivityReward(progress,ADVENTURE_CAMPAIGN_REWARD,ADVENTURE_CAMPAIGN_ORDER_ID);if(next!==progress)saveProgress(next);},[campaignStatus.complete,campaignBonusEarned,progress]);
   const ownedPetIds=new Set([...progress.ownedPetIds,...progress.walletTransactions.filter(transaction=>transaction.type==="pet_purchase").map(transaction=>transaction.referenceId)]);
   const selectedPet=COMPANIONS.find(p=>p.id===petId&&ownedPetIds.has(p.id));
-  return <main className="adventure-shell">
+  return <main className="adventure-shell" data-ready={isReady?"true":"false"}>
     <header className="adventure-topbar"><Link href="/adventure" className="adventure-brand">🏝️ 奇趣英语岛</Link><div className="adventure-wallet"><span>🪙 {progress.coins} 金币</span><Link href="/parents">家长中心 ↗</Link></div></header>
     <section className="adventure-heading"><div><p className="adventure-kicker">THREE.JS · FREE ROAM</p><h1>奇趣英语岛 · 3D 冒险</h1><p>走近岛上的朋友，听听他们需要什么帮助。</p></div><div className="adventure-controls-hint">电脑：W A S D / 方向键移动 · E 对话<br/>手机：使用屏幕左下角摇杆<br/>点击地面可以自由前往</div></section>
     <section className="adventure-stage"><canvas ref={canvasRef} aria-label="可探索的3D冒险世界"/>{sceneError&&<div className="adventure-scene-error" role="alert">{sceneError}</div>}
