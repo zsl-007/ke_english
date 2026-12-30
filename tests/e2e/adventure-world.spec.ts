@@ -6,7 +6,9 @@ test("all four learning locations open inside the 3D island stage and can return
   await page.goto("/adventure");
   for(const location of locations){
     await page.getByRole("button",{name:"🎒 游戏菜单"}).click();
-    const menu=page.getByRole("navigation",{name:"游戏菜单分类"});
+    const panel=page.locator(".adventure-game-panel");
+    await expect(panel).toBeVisible();
+    const menu=page.locator(".adventure-game-tabs");
     await expect(menu).toBeVisible();
     await menu.getByRole("button",{name:/地点/}).click();
     await page.locator(".adventure-panel-list > div").filter({hasText:location.name}).getByRole("button",{name:"进入"}).click();
@@ -85,7 +87,9 @@ test("Pip's lost invitation hunt can be collected, delivered, and restored",asyn
   await page.goto("/adventure");
   await expect(page.getByRole("heading",{name:"奇趣英语岛 · 3D 冒险"})).toBeVisible();
   await page.getByRole("button",{name:"🎒 游戏菜单"}).click();
-  const restoredMenu=page.getByRole("navigation",{name:"游戏菜单分类"});
+  const restoredPanel=page.locator(".adventure-game-panel");
+  await expect(restoredPanel).toBeVisible();
+  const restoredMenu=page.locator(".adventure-game-tabs");
   await expect(restoredMenu).toBeVisible();
   await restoredMenu.getByRole("button",{name:/任务/}).click();
   await expect(page.getByText("邀请函修复完成，获得 8 金币。")).toBeVisible();
