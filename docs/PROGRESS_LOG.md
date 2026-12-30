@@ -174,3 +174,12 @@ These fixes need a fresh full CI run on the latest main SHA before being conside
 - `a1dd2833ae50baa65eb1e92f02bd4ea6524f7c6a` and `3c3d28a74cf309b48fecb00bbc62698887f5ed36` — make `/` redirect to `/adventure` and keep the parent center as a separate adult entry.
 - G1 does not yet migrate the actual four location minigames into the 3D stage. Fruit Shop, Dino Valley, Block Workshop, and Parrot Post remain separate routes; G2/G3 in the plan cover character settings/persistence and the in-world location scene migration.
 - CI verification is pending for the final tree. User acceptance should check in-stage adoption/follow, quests, decoration equip, locations, and narrow-screen usability.
+
+
+## 2026-12-30 — G2/G3/G4 consolidation pass
+
+- Persisted the selected following companion in `ke-english.following-pet.v1`; the stage menu restores the selected pet on reload while continuing to derive ownership and coins from the existing progress ledger.
+- Learning locations now open in an in-stage modal iframe above the Three.js island rather than navigating the top-level browser away from the island. Closing the overlay returns to the same island session. The existing learning mini-games, speech prompts, rewards and progress logic are reused without duplication.
+- Added responsive overlay styling and Playwright coverage for opening all four locations inside the stage and returning to the island. Replaced obsolete world-hub E2E assumptions with root-to-island, in-stage companion adoption/follow persistence tests.
+- This is a pragmatic G3 integration bridge, not a claim that the four minigames have been rebuilt as native Three.js scene systems: each existing learning experience is hosted in a same-origin iframe inside the stage. A later iteration can replace this bridge with native scene modules while preserving each domain/game module.
+- G4 verification is running on the newest main SHA; do not call the phase accepted until Quality and Browser smoke both pass on that exact SHA.
