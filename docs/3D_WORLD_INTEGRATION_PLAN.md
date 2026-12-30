@@ -62,3 +62,12 @@ G1 是界面整合第一步，不代表四个地点的玩法已全部 3D 化。�
 - G2: selected pet is persisted locally and restored when the island reloads.
 - G3 bridge: all four existing location games open inside an overlay over the 3D island. This keeps the player in the game stage and reuses the established learning/reward code. It is deliberately an iframe-based migration bridge, not native Three.js mini-game scenes; native scene integration remains a future refinement.
 - G4: replaced stale root/world-hub E2E expectations with root-to-island, companion adoption/follow persistence, and four-location overlay open/close coverage. Latest CI is pending; acceptance is blocked until both workflows pass on the latest SHA.
+
+
+## 2026-12-30 — G4 cleanup and validation follow-up
+
+- Removed the retired `WorldHub` component after confirming the root route redirects to `/adventure` and the app's active page entry points no longer mount the duplicate hub.
+- Added an explicit hydration-ready marker to the island root so browser tests wait for client interaction handlers before exercising menus and NPC controls.
+- Made the NPC quest dialog internally scrollable within short viewports so its close control remains reachable.
+- Updated E2E flows to wait for island readiness and increased the time budget for the full market-shift and companion-persistence scenarios.
+- These changes are validation/cleanup work, not a claim that G4 is complete. Completion remains blocked on the latest quality and desktop/mobile browser workflows passing.
