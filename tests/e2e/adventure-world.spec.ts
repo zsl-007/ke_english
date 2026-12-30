@@ -6,7 +6,7 @@ test("all four learning locations open inside the 3D island stage and can return
   await page.goto("/adventure");
   for(const location of locations){
     await page.getByRole("button",{name:"🎒 游戏菜单"}).click();
-    await page.getByRole("button",{name:"🗺️ 地点"}).click();
+    await page.getByRole("button",{name:/地点/}).click();
     await page.locator(".adventure-panel-list > div").filter({hasText:location.name}).getByRole("button",{name:"进入"}).click();
     const frame=page.frameLocator(".adventure-location-overlay iframe");
     await expect(page.locator(".adventure-location-overlay")).toBeVisible();
