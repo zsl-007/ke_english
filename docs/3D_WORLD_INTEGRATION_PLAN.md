@@ -71,3 +71,11 @@ G1 是界面整合第一步，不代表四个地点的玩法已全部 3D 化。�
 - Made the NPC quest dialog internally scrollable within short viewports so its close control remains reachable.
 - Updated E2E flows to wait for island readiness and increased the time budget for the full market-shift and companion-persistence scenarios.
 - These changes are validation/cleanup work, not a claim that G4 is complete. Completion remains blocked on the latest quality and desktop/mobile browser workflows passing.
+
+
+## 2026-12-30 — G4 menu reliability and legacy style cleanup
+
+- Made the in-world game-menu launcher explicitly open the companion inventory instead of toggling a potentially stale panel state; the dedicated close control remains responsible for closing it.
+- Extended the desktop/mobile location-flow E2E to assert the menu button's expanded state before checking the panel and navigating locations.
+- Removed the retired 2D WorldHub stylesheet blocks, including its map, profile, quest, companion, campaign, and decoration selectors, after scanning the active TSX entry points for those legacy class names. Location game styles and current `.adventure-*` styles remain intact.
+- G4 remains pending until quality checks and desktop/mobile browser workflows pass on the same latest commit. The four legacy location games still run through the iframe overlay bridge; they are not yet native Three.js mini-game scenes.
