@@ -389,3 +389,10 @@ h1 span { font-size: .75em; }
 @media(max-width:720px){.adventure-game-menu{top:75px;right:9px;padding:9px 11px;font-size:10px}.adventure-game-panel{top:116px;right:7px;bottom:7px;width:min(370px,calc(100% - 14px));max-height:calc(100% - 123px)}.adventure-game-tabs button{font-size:9px;padding:8px 2px}.adventure-game-panel-head{padding:10px 12px 7px}.adventure-game-panel-head h2{font-size:16px}}
 
 .adventure-wallet>a{padding:9px 13px;border-radius:999px;color:#456c4e;background:#edf5e7;font-size:11px;font-weight:900;text-decoration:none}
+
+.adventure-stage{position:relative;isolation:isolate}
+.adventure-location-overlay{position:absolute;z-index:30;inset:12px;display:flex;flex-direction:column;overflow:hidden;border:3px solid #fff;border-radius:20px;background:#fffaf0;box-shadow:0 12px 40px #203b2b55}
+.adventure-location-overlay-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:7px 12px;background:#f7f1df;color:#35694d;font-weight:900}
+.adventure-location-overlay-head button{min-height:34px;padding:6px 12px;border:0;border-radius:999px;background:#35694d;color:white;font:inherit;font-size:12px;cursor:pointer}
+.adventure-location-overlay iframe{display:block;flex:1;width:100%;min-height:0;border:0;background:#f4f6e9}
+@media(max-width:620px){.adventure-location-overlay{inset:5px;border-width:2px;border-radius:14px}.adventure-location-overlay-head{min-height:42px;padding:5px 9px}}
