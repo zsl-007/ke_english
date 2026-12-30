@@ -30,7 +30,9 @@ test("the three NPC quests complete the island festival and award one bonus",asy
     await page.getByRole("button",{name:"关闭对话"}).click();
     await expect(page.locator(".adventure-dialog")).toHaveCount(0);
   }
-  await expect(page.getByText(/额外获得 10 枚庆典金币/)).toBeVisible();
+  await page.getByRole("button",{name:"🎒 游戏菜单"}).click();
+  await page.getByRole("button",{name:"📜 任务"}).click();
+  await expect(page.getByText("水果节准备完成，庆典奖励已领取。")).toBeVisible();
   await expect(page.getByText("🪙 25 金币")).toBeVisible();
 });
 test("NPC navigation remains interactive when visiting all friends without reloading",async({page})=>{
@@ -56,19 +58,19 @@ test("Pip's lost invitation hunt can be collected, delivered, and restored",asyn
   await page.goto("/adventure");
   await page.getByRole("button",{name:"🎒 游戏菜单"}).click();
   await page.getByRole("button",{name:"📜 任务"}).click();
-  const itemPanel=page.locator(".adventure-game-panel-body .adventure-panel-list").last();
   const itemNames=["蓝色邀请函","黄色丝带","红色邮票"];
-  for(const name of itemNames){
+  for(let index=0;index<itemNames.length;index++){
+    const name=itemNames[index];
+    const itemPanel=page.locator(".adventure-game-panel-body .adventure-panel-list").last();
     const itemRow=itemPanel.locator(":scope > div").filter({hasText:name});
-    const findButton=itemRow.getByRole("button",{name:"前往"});
-    await findButton.scrollIntoViewIfNeeded();
-    await findButton.click({timeout:15000});
+    await itemRow.getByRole("button",{name:"前往"}).click();
     const pickup=page.getByRole("button",{name:new RegExp("拾取 "+name)});
     await expect(pickup).toBeVisible({timeout:25000});
     await pickup.click();
-    await expect(page.getByText(/收集物品/)).toBeVisible();
+    await page.getByRole("button",{name:"🎒 游戏菜单"}).click();
+    await page.getByRole("button",{name:"📜 任务"}).click();
+    await expect(page.locator(".adventure-panel-story").filter({hasText:"支线：Pip 的失落邀请函"}).locator("strong")).toHaveText(`${index+1}/3`);
   }
-  await expect(page.getByText("3/3")).toBeVisible();
   await page.getByRole("button",{name:"前往 Pip"}).first().click();
   await expect(page.getByRole("button",{name:"与 Pip 对话 · E"})).toBeVisible({timeout:15000});
   await page.getByRole("button",{name:"与 Pip 对话 · E"}).click();
