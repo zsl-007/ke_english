@@ -2,7 +2,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import * as THREE from "three";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { COMPANIONS } from "@/content/companions";
 import { ADVENTURE_CAMPAIGN_ORDER_ID, ADVENTURE_CAMPAIGN_REWARD, ADVENTURE_QUESTS, getAdventureCampaignStatus, INVITATION_HUNT_ID, INVITATION_HUNT_REWARD, INVITATION_ITEMS, getInvitationHuntStatus, isAdventureAnswerCorrect, type AdventureQuest } from "@/game/adventure";
 import { awardActivityReward, getProgressSnapshot, getServerProgressSnapshot, purchasePet, recordAttempt, saveProgress, subscribeProgress } from "@/game/progress";
@@ -104,7 +103,6 @@ function npcMesh(spec:typeof NPCS[number]){
   const label=labelSprite(spec.name);label.position.y=3.15;g.add(label);g.userData.npcId=spec.id;return g;
 }
 export function AdventureWorld(){
-  const router=useRouter();
   const canvasRef=useRef<HTMLCanvasElement>(null);
   const keys=useRef(new Set<string>());
   const joystick=useRef({x:0,y:0});
@@ -124,13 +122,15 @@ export function AdventureWorld(){
   const [attempts,setAttempts]=useState(0);
   const [hint,setHint]=useState(false);
   const [showEnglish,setShowEnglish]=useState(false);
-  const [petId,setPetId]=useState("");
+  const [petId,setPetId]=useState(()=>{try{return localStorage.getItem("ke-english.following-pet.v1")??"";}catch{return "";}});
+  const [activeLocation,setActiveLocation]=useState<(typeof LOCATIONS)[number]|null>(null);
   const [gamePanel,setGamePanel]=useState<"companions"|"quests"|"decorations"|"places"|null>(null);
   const [panelNotice,setPanelNotice]=useState("");
   const [sceneError,setSceneError]=useState("");
   const progress=useSyncExternalStore(subscribeProgress,getProgressSnapshot,getServerProgressSnapshot);
   const equippedDecorationId=useSyncExternalStore(subscribeEquippedDecoration,getEquippedDecorationSnapshot,getServerEquippedDecorationSnapshot);
   useEffect(()=>{questOpenRef.current=Boolean(quest);},[quest]);
+  useEffect(()=>{try{if(petId)localStorage.setItem("ke-english.following-pet.v1",petId);else localStorage.removeItem("ke-english.following-pet.v1");}catch{/* Storage can be unavailable. */}},[petId]);
   useEffect(()=>{collectedInvitationsRef.current=getInvitationCollectionSnapshot();},[]);
   useEffect(()=>{const listener=(event:Event)=>{const id=(event as CustomEvent<string>).detail;if(!INVITATION_ITEMS.some(item=>item.id===id))return;const current=collectedInvitationsRef.current;if(current.includes(id))return;const next=[...current,id];collectedInvitationsRef.current=next;saveInvitationCollection(next);};window.addEventListener("ke-adventure-collect",listener);return()=>window.removeEventListener("ke-adventure-collect",listener);},[]);
   useEffect(()=>()=>{if("speechSynthesis" in window)window.speechSynthesis.cancel();},[]);
@@ -216,7 +216,7 @@ export function AdventureWorld(){
   useEffect(()=>{const canvas=canvasRef.current as (HTMLCanvasElement & {setPetVisible?:(id:string)=>void})|null;canvas?.setPetVisible?.(petId);},[petId]);
   useEffect(()=>{const canvas=canvasRef.current as (HTMLCanvasElement & {setDecorationVisible?:(id:string|null)=>void})|null;canvas?.setDecorationVisible?.(equippedDecorationId);},[equippedDecorationId]);
   useEffect(()=>{const listener=(event:Event)=>{const id=(event as CustomEvent<string>).detail;const n=NPCS.find(v=>v.id===id);if(n){targetRef.current=null;keys.current.clear();joystick.current={x:0,y:0};questOpenRef.current=true;setQuest(n.quest);setFeedback("");setAttempts(0);setHint(false);setShowEnglish(false);}};window.addEventListener("ke-adventure-interact",listener);return()=>window.removeEventListener("ke-adventure-interact",listener);},[]);
-  useEffect(()=>{const listener=(event:Event)=>{const id=(event as CustomEvent<string>).detail;const location=LOCATIONS.find(v=>v.id===id);if(location)router.push(location.path);};window.addEventListener("ke-adventure-enter",listener);return()=>window.removeEventListener("ke-adventure-enter",listener);},[router]);
+  useEffect(()=>{const listener=(event:Event)=>{const id=(event as CustomEvent<string>).detail;const location=LOCATIONS.find(v=>v.id===id);if(location)setActiveLocation(location);};window.addEventListener("ke-adventure-enter",listener);return()=>window.removeEventListener("ke-adventure-enter",listener);},[router]);
   function closeQuest(){questOpenRef.current=false;targetRef.current=null;keys.current.clear();joystick.current={x:0,y:0};setQuest(null);}
   function openQuest(q:AdventureQuest){targetRef.current=null;keys.current.clear();joystick.current={x:0,y:0};questOpenRef.current=true;setQuest(q);setFeedback("");setAttempts(0);setHint(false);setShowEnglish(false);}
   function speakQuest(){if(!quest)return;if(!("speechSynthesis" in window)){setFeedback("当前浏览器不支持语音朗读，仍可显示文字完成任务。");return;}window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(quest.greeting+" "+quest.prompt);utterance.lang="en-US";utterance.rate=.84;window.speechSynthesis.speak(utterance);}
@@ -253,13 +253,14 @@ export function AdventureWorld(){
           {progress.walletTransactions.some(t=>t.type==="activity_reward"&&t.referenceId===INVITATION_HUNT_ID)&&<p className="adventure-panel-summary">🎉 邀请函修复完成，获得 {INVITATION_HUNT_REWARD} 金币。</p>}
         </div>}
         {gamePanel==="decorations"&&<div className="adventure-game-panel-body"><p className="adventure-panel-summary">已收集 {getOwnedDecorationIds(progress).length}/{MARKET_DECORATIONS.length} 件。完成水果镇营业班次解锁装饰。</p><div className="adventure-collection-grid">{MARKET_DECORATIONS.map(item=>{const owned=getOwnedDecorationIds(progress).includes(item.id);const equipped=equippedDecorationId===item.id;return <article key={item.id} className={equipped?"owned":""}><span>{item.emoji}</span><div><b>{item.name}</b><small>{item.description}</small></div><button disabled={!owned||equipped} onClick={()=>{if(equipDecoration(getProgressSnapshot(),item.id))setPanelNotice("已装备："+item.name);}}>{!owned?"尚未解锁":equipped?"正在展示":"装备"}</button></article>})}</div></div>}
-        {gamePanel==="places"&&<div className="adventure-game-panel-body"><p className="adventure-panel-summary">靠近岛上的建筑，或选择地点立即出发。</p><div className="adventure-panel-list">{LOCATIONS.map(location=><div key={location.id}><span>{location.emoji}</span><div><b>{location.name}</b><small>进入地点开展英语冒险</small></div><button onClick={()=>router.push(location.path)}>进入</button></div>)}</div></div>}
+        {gamePanel==="places"&&<div className="adventure-game-panel-body"><p className="adventure-panel-summary">靠近岛上的建筑，或选择地点立即出发。</p><div className="adventure-panel-list">{LOCATIONS.map(location=><div key={location.id}><span>{location.emoji}</span><div><b>{location.name}</b><small>进入地点开展英语冒险</small></div><button onClick={()=>setActiveLocation(location)}>进入</button></div>)}</div></div>}
         {panelNotice&&<p className="adventure-panel-notice" role="status">{panelNotice}</p>}
       </aside>}
       <div className="adventure-npc-shortcuts">{NPCS.map(n=><button key={n.id} onClick={()=>window.dispatchEvent(new CustomEvent("ke-adventure-move-to",{detail:n.id}))}>前往 {n.name} {n.emoji}</button>)}{INVITATION_ITEMS.map(item=><button key={item.id} onClick={()=>window.dispatchEvent(new CustomEvent("ke-adventure-move-to",{detail:item.id}))}>寻找 {item.name}</button>)}</div>
       <div className="adventure-joystick" role="group" aria-label="移动摇杆" onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);const r=e.currentTarget.getBoundingClientRect();joystick.current={x:Math.max(-1,Math.min(1,(e.clientX-r.left-r.width/2)/(r.width*.34))),y:Math.max(-1,Math.min(1,(e.clientY-r.top-r.height/2)/(r.height*.34)))}}} onPointerMove={e=>{if(e.buttons){const r=e.currentTarget.getBoundingClientRect();joystick.current={x:Math.max(-1,Math.min(1,(e.clientX-r.left-r.width/2)/(r.width*.34))),y:Math.max(-1,Math.min(1,(e.clientY-r.top-r.height/2)/(r.height*.34)))}}}} onPointerUp={()=>joystick.current={x:0,y:0}} onPointerCancel={()=>joystick.current={x:0,y:0}}><span>移动</span><i>✥</i></div>
       {nearbyInvitation&&<button className="adventure-interact adventure-collect" onClick={()=>window.dispatchEvent(new CustomEvent("ke-adventure-collect",{detail:nearbyInvitation}))}>拾取 {INVITATION_ITEMS.find(item=>item.id===nearbyInvitation)?.name} · E</button>}{nearby&&!nearbyInvitation&&<button className="adventure-interact" onClick={()=>{const n=NPCS.find(v=>v.id===nearby);if(n)openQuest(n.quest)}}>与 {NPCS.find(v=>v.id===nearby)?.name} 对话 · E</button>}{nearbyLocation&&<button className="adventure-enter-location" onClick={()=>{const location=LOCATIONS.find(v=>v.id===nearbyLocation);if(location)router.push(location.path)}}>进入 {LOCATIONS.find(v=>v.id===nearbyLocation)?.name} · E</button>}
       <div className="adventure-minimap"><span>🧑‍🚀 你</span><span>{selectedPet?selectedPet.emoji+" "+selectedPet.name:"🐾 未携带伙伴"}</span><span>🪙 {progress.coins}</span></div>
+      {activeLocation&&<div className="adventure-location-overlay" role="dialog" aria-modal="true" aria-label={`${activeLocation.name}游戏`}><div className="adventure-location-overlay-head"><strong>{activeLocation.emoji} {activeLocation.name}</strong><button onClick={()=>setActiveLocation(null)} aria-label="返回3D冒险岛">返回岛屿 ✕</button></div><iframe title={`${activeLocation.name}游戏内容`} src={activeLocation.path} /></div>}
     </section>
     {quest&&<div className="adventure-dialog-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)closeQuest()}}><section className="adventure-dialog" role="dialog" aria-modal="true" aria-labelledby="adventure-dialog-title"><button className="adventure-dialog-close" aria-label="关闭对话" onClick={closeQuest}>×</button><div className="adventure-dialog-npc">{NPCS.find(n=>n.id===quest.npcId)?.emoji}</div><p className="adventure-kicker">NPC 对话任务</p><h2 id="adventure-dialog-title">{quest.npcName} 的小请求</h2><p className="adventure-english-line">{showEnglish?quest.greeting:`${quest.npcName} 正在向你打招呼。先听一听吧！`}</p><div className="adventure-dialog-tools"><button onClick={speakQuest}>🔊 听英语</button><button aria-pressed={showEnglish} onClick={()=>setShowEnglish(value=>!value)}>{showEnglish?"隐藏英文":"显示英文"}</button></div>
       {quest.npcId==="pip"&&getInvitationHuntStatus(collectedInvitations).complete&&!progress.walletTransactions.some(t=>t.type==="activity_reward"&&t.referenceId===INVITATION_HUNT_ID)&&<div className="adventure-feedback success"><p>你找齐了邀请函、丝带和邮票！</p><button onClick={()=>{const next=awardActivityReward(getProgressSnapshot(),INVITATION_HUNT_REWARD,INVITATION_HUNT_ID);saveProgress(next);setFeedback("交付成功！Pip 可以寄出邀请函啦，获得 8 枚金币！");}}>把物品交给 Pip · 领取 8 金币</button></div>}{quest.npcId==="pip"&&progress.walletTransactions.some(t=>t.type==="activity_reward"&&t.referenceId===INVITATION_HUNT_ID)&&<div className="adventure-feedback success" role="status">邀请函已经修复并交给 Pip！谢谢你的帮忙。🎉</div>}{done(quest.id)?<div className="adventure-feedback success" role="status">{feedback.startsWith("任务完成")?feedback:"这个任务已经完成啦！感谢你的帮助。🎉"}</div>:<><p className="adventure-question">{showEnglish?quest.prompt:quest.promptZh}</p><div className="adventure-answer-list">{quest.choices.map((choice,index)=><button key={choice} onClick={()=>answer(choice)}>{showEnglish?choice:quest.choiceTranslations[index]}</button>)}</div><button className="adventure-hint-button" onClick={()=>setHint(true)}>给我一点提示</button>{hint&&<p className="adventure-hint">{quest.hint}</p>}{feedback&&<div className={feedback.startsWith("任务完成")?"adventure-feedback success":"adventure-feedback"} role="status">{feedback}</div>}</>}
