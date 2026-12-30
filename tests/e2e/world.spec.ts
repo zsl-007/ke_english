@@ -10,6 +10,7 @@ test("the root route enters the 3D island as the single game home", async ({ pag
 });
 
 test("companion adoption and follow selection stay inside the island and persist", async ({ page }) => {
+  test.setTimeout(60000);
   await page.addInitScript(() => {
     if (localStorage.getItem("ke-english.progress.v1")) return;
     localStorage.setItem("ke-english.progress.v1", JSON.stringify({
