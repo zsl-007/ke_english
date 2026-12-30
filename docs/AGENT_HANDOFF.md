@@ -168,3 +168,12 @@ At the end of every substantial work session:
 - Root cause: `AdventureWorld` cleanup called `renderer.forceContextLoss()`. React Strict Mode's development effect replay reuses the mounted canvas after cleanup, so the second renderer initialization attempted to use the deliberately lost context.
 - Commit `93fa51572a264854e2ade44776b90be701d845a5` removes `forceContextLoss()` while retaining renderer disposal and geometry/material cleanup.
 - Next: user pulls latest main, restarts `npm run dev`, and verifies `/adventure`. If failure persists, collect the new `[Adventure 3D]` exception. CI verification for this commit is pending.
+
+
+## 2026-12-30 — Unified 3D game UI (G1)
+
+- Read `docs/3D_WORLD_INTEGRATION_PLAN.md` for the repository-wide audit and phased target architecture.
+- G1 implementation: `AdventureWorld` now has a stage-contained menu for companion collection/adoption/following, main/side quests and navigation, decoration collection/equip, and location shortcuts. The long below-stage duplicate mission/pet/quest panels were removed. Root `/` redirects to `/adventure`; parent tools remain at `/parents`.
+- Relevant commits: `9d43393255682870ac49b62ea1a3e17fcbd8cc69`, `40de97f8182779f70f9c483b9fe629316304abe9`, `a1dd2833ae50baa65eb1e92f02bd4ea6524f7c6a`, `3c3d28a74cf309b48fecb00bbc62698887f5ed36`, `323123671020104ee5458e15454b6852307f2e16`, `86f3b379446270224f24aa64f118805298a86257`.
+- Important scope note: the four location minigames still live on their existing routes and are not yet in-world 3D-stage scenes. Do not describe G1 as complete 3D migration. G2 character settings/follow persistence; G3 location gameplay migration; G4 cleanup and full E2E acceptance.
+- Await final CI and user verification of stage overlay interactions and responsive layout.
