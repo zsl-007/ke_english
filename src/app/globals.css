@@ -350,3 +350,40 @@ h1 span { font-size: .75em; }
 .world-decoration-card button { width: 100%; min-height: 37px; padding: 7px; border: 0; border-radius: 10px; color: white; background: #4f8d68; cursor: pointer; font: inherit; font-size: 10px; font-weight: 900; }
 .world-decoration-card button:disabled { color: #788579; background: #edf1e8; cursor: default; }
 @media (max-width: 760px) { .world-decoration-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+
+/* In-world game management panel */
+.adventure-game-menu{position:absolute;z-index:5;top:86px;right:16px;padding:11px 15px;border:1px solid #ffffffd9;border-radius:13px;color:#3e6849;background:#fffef2ed;box-shadow:0 5px 18px #355b4320;font:inherit;font-size:12px;font-weight:900;cursor:pointer}
+.adventure-game-panel{position:absolute;z-index:8;top:135px;right:14px;bottom:14px;display:flex;width:min(410px,calc(100% - 28px));flex-direction:column;overflow:hidden;border:2px solid #fff;border-radius:19px;background:#fffdf4f5;box-shadow:0 12px 38px #263e2e45;backdrop-filter:blur(12px)}
+.adventure-game-panel-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 9px}
+.adventure-game-panel-head h2{margin:0;color:#365d43;font-size:18px}
+.adventure-game-panel-head>button{width:32px;height:32px;border:0;border-radius:50%;color:#59715d;background:#edf3e8;font-size:22px;cursor:pointer}
+.adventure-game-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:0 12px 10px}
+.adventure-game-tabs button{padding:9px 4px;border:1px solid #e3eadc;border-radius:10px;color:#657866;background:#f6f8f1;font:inherit;font-size:10px;font-weight:900;cursor:pointer}
+.adventure-game-tabs button.active{border-color:#a9c9a1;color:#356b45;background:#eaf4e4}
+.adventure-game-panel-body{flex:1;overflow:auto;padding:0 13px 14px}
+.adventure-panel-summary{margin:5px 0 10px;color:#657765;font-size:11px;font-weight:800;line-height:1.6}
+.adventure-follow-select{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:7px 0 12px;color:#4d694f;font-size:11px;font-weight:900}
+.adventure-follow-select select{max-width:58%;padding:8px 10px;border:1px solid #d9e5d3;border-radius:9px;color:#45634a;background:white;font:inherit;font-size:11px}
+.adventure-collection-grid{display:grid;gap:8px}
+.adventure-collection-grid article{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;gap:6px 9px;padding:9px;border:1px solid #e8eadf;border-radius:12px;background:#fff}
+.adventure-collection-grid article.owned{border-color:#c6ddbb;background:#f5faef}
+.adventure-collection-grid article>span{grid-row:span 2;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#f1f5e9;font-size:25px}
+.adventure-collection-grid article>div{display:grid;gap:3px}
+.adventure-collection-grid article b,.adventure-panel-list b{color:#47634a;font-size:11px}
+.adventure-collection-grid article small,.adventure-panel-list small{color:#839083;font-size:9px;line-height:1.45}
+.adventure-collection-grid article>button{grid-column:2;justify-self:start;padding:6px 10px;border:0;border-radius:8px;color:white;background:#67956a;font:inherit;font-size:10px;font-weight:900;cursor:pointer}
+.adventure-collection-grid article>button:disabled,.adventure-panel-list button:disabled{color:#6d846d;background:#e7eee2;cursor:default}
+.adventure-panel-story{display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin:5px 0 9px;padding:11px;border:1px solid #e5eadb;border-radius:12px;background:#f7f9f1}
+.adventure-panel-story>b{color:#47664b;font-size:11px}
+.adventure-panel-story>strong{color:#56815a;font-size:13px}
+.adventure-panel-story>small{grid-column:1/-1;color:#839083;font-size:9px}
+.adventure-panel-story>button{grid-column:1/-1;justify-self:start;padding:6px 9px;border:1px solid #dce8d4;border-radius:8px;color:#4f7955;background:white;font:inherit;font-size:10px;font-weight:900}
+.adventure-panel-story .adventure-campaign-track{grid-column:1/-1;margin:0}
+.adventure-panel-list{display:grid;gap:6px;margin:8px 0 12px}
+.adventure-panel-list>div{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:7px;padding:8px;border-radius:10px;background:#f5f8ef}
+.adventure-panel-list>div>span{font-size:20px}
+.adventure-panel-list>div>div{display:grid;gap:2px}
+.adventure-panel-list button{padding:6px 9px;border:0;border-radius:8px;color:white;background:#67956a;font:inherit;font-size:10px;font-weight:900;cursor:pointer}
+.adventure-panel-notice{margin:0;padding:10px 14px;color:#39724b;background:#edf6e8;font-size:11px;font-weight:900}
+@media(max-width:720px){.adventure-game-menu{top:75px;right:9px;padding:9px 11px;font-size:10px}.adventure-game-panel{top:116px;right:7px;bottom:7px;width:min(370px,calc(100% - 14px));max-height:calc(100% - 123px)}.adventure-game-tabs button{font-size:9px;padding:8px 2px}.adventure-game-panel-head{padding:10px 12px 7px}.adventure-game-panel-head h2{font-size:16px}}
