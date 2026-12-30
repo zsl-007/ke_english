@@ -160,3 +160,11 @@ At the end of every substantial work session:
 - Do not use the Vite-only `/node_modules/.vite/deps/three.js` URL in this Next.js project; its 404 is unrelated to WebGL support.
 - Commit `a11c280a948ae34dca8c70213767a39d98ce419e` improves `src/features/adventure/adventure-world.tsx`: logs and displays the actual WebGLRenderer construction exception, and reports WebGL context-lost/restored events. CI verification is pending.
 - Next: obtain the exact initialization exception from the user after they pull this commit. Diagnose from that error before changing GPU compatibility or rendering code. Do not state that hardware acceleration is disabled.
+
+
+## Latest WebGL fix — 2026-12-30
+
+- User's independent WebGL2 precision probe succeeds (vertex/fragment HIGH_FLOAT precision 23, rangeMax 127); the same failure occurs in Edge InPrivate.
+- Root cause: `AdventureWorld` cleanup called `renderer.forceContextLoss()`. React Strict Mode's development effect replay reuses the mounted canvas after cleanup, so the second renderer initialization attempted to use the deliberately lost context.
+- Commit `93fa51572a264854e2ade44776b90be701d845a5` removes `forceContextLoss()` while retaining renderer disposal and geometry/material cleanup.
+- Next: user pulls latest main, restarts `npm run dev`, and verifies `/adventure`. If failure persists, collect the new `[Adventure 3D]` exception. CI verification for this commit is pending.
