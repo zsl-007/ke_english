@@ -229,7 +229,7 @@ export function AdventureWorld(){
   const ownedPetIds=new Set([...progress.ownedPetIds,...progress.walletTransactions.filter(transaction=>transaction.type==="pet_purchase").map(transaction=>transaction.referenceId)]);
   const selectedPet=COMPANIONS.find(p=>p.id===petId&&ownedPetIds.has(p.id));
   return <main className="adventure-shell">
-    <header className="adventure-topbar"><Link href="/" className="adventure-brand">← 奇趣英语岛</Link><div className="adventure-wallet"><span>🪙 {progress.coins} 金币</span><span>🧭 自由探索</span></div></header>
+    <header className="adventure-topbar"><Link href="/adventure" className="adventure-brand">🏝️ 奇趣英语岛</Link><div className="adventure-wallet"><span>🪙 {progress.coins} 金币</span><Link href="/parents">家长中心 ↗</Link></div></header>
     <section className="adventure-heading"><div><p className="adventure-kicker">THREE.JS · FREE ROAM</p><h1>奇趣英语岛 · 3D 冒险</h1><p>走近岛上的朋友，听听他们需要什么帮助。</p></div><div className="adventure-controls-hint">电脑：W A S D / 方向键移动 · E 对话<br/>手机：使用屏幕左下角摇杆<br/>点击地面可以自由前往</div></section>
     <section className="adventure-stage"><canvas ref={canvasRef} aria-label="可探索的3D冒险世界"/>{sceneError&&<div className="adventure-scene-error" role="alert">{sceneError}</div>}
       <div className="adventure-scene-title">🏝️ <span><b>阳光中央岛</b><small>探索 · 交朋友 · 学英语</small>{equippedDecorationId&&<small>已装备：{MARKET_DECORATIONS.find(item=>item.id===equippedDecorationId)?.name}</small>}</span></div>
