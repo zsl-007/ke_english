@@ -163,3 +163,14 @@ These fixes need a fresh full CI run on the latest main SHA before being conside
 - Root cause identified in `AdventureWorld` effect cleanup: it called `renderer.forceContextLoss()`. React development Strict Mode replays effects (setup → cleanup → setup) on the same mounted canvas. The cleanup therefore deliberately lost the canvas context before the replayed setup constructed a new `WebGLRenderer`, which then received null shader precision information from the lost context.
 - `93fa51572a264854e2ade44776b90be701d845a5` — remove the forced context-loss call; retain `renderer.dispose()` and explicit geometry/material disposal. This allows the canvas context to remain usable across Strict Mode effect replay.
 - Awaiting user verification in local Edge. CI status not yet confirmed for this commit. Ask user to pull latest main, restart dev server, and verify the island renders; inspect any remaining `[Adventure 3D]` errors if not.
+
+
+## 2026-12-30 — G1: unify game management inside the 3D island
+
+- User confirmed the Three.js island and pet rendering/following now work, and requested that game-related information/actions move into the 3D play area to reduce UI clutter.
+- Audited `WorldHub`, `AdventureWorld`, all four location feature routes, progress/decorations domain modules, and world/game design docs. Findings and phased plan recorded in `docs/3D_WORLD_INTEGRATION_PLAN.md`.
+- `9d43393255682870ac49b62ea1a3e17fcbd8cc69` — added an in-stage game menu with companion collection/adoption/follow selection, main/side quest progress and navigation, decoration collection/equip, and location shortcuts; removed the large below-stage mission/collection/task panels.
+- `40de97f8182779f70f9c483b9fe629316304abe9` — added compact responsive stage-overlay styling.
+- `a1dd2833ae50baa65eb1e92f02bd4ea6524f7c6a` and `3c3d28a74cf309b48fecb00bbc62698887f5ed36` — make `/` redirect to `/adventure` and keep the parent center as a separate adult entry.
+- G1 does not yet migrate the actual four location minigames into the 3D stage. Fruit Shop, Dino Valley, Block Workshop, and Parrot Post remain separate routes; G2/G3 in the plan cover character settings/persistence and the in-world location scene migration.
+- CI verification is pending for the final tree. User acceptance should check in-stage adoption/follow, quests, decoration equip, locations, and narrow-screen usability.
