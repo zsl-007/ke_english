@@ -7,7 +7,7 @@ test("all four learning locations open inside the 3D island stage and can return
   for(const location of locations){
     await page.getByRole("button",{name:"🎒 游戏菜单"}).click();
     await page.getByRole("button",{name:"🗺️ 地点"}).click();
-    await page.getByRole("button",{name:new RegExp("进入")}).filter({hasText:location.name}).click();
+    await page.locator(".adventure-panel-list > div").filter({hasText:location.name}).getByRole("button",{name:"进入"}).click();
     const frame=page.frameLocator(".adventure-location-overlay iframe");
     await expect(page.locator(".adventure-location-overlay")).toBeVisible();
     await expect(frame.getByRole("heading",{name:new RegExp(location.heading)})).toBeVisible();
@@ -30,7 +30,7 @@ test("the three NPC quests complete the island festival and award one bonus",asy
     await page.getByRole("button",{name:"关闭对话"}).click();
     await expect(page.locator(".adventure-dialog")).toHaveCount(0);
   }
-  await expect(page.getByText("水果节准备完成！额外 10 枚庆典金币已领取。")).toBeVisible();
+  await expect(page.getByText(/额外获得 10 枚庆典金币/)).toBeVisible();
   await expect(page.getByText("🪙 25 金币")).toBeVisible();
 });
 test("NPC navigation remains interactive when visiting all friends without reloading",async({page})=>{
@@ -47,19 +47,20 @@ test("NPC navigation remains interactive when visiting all friends without reloa
     await page.getByRole("button",{name:"关闭对话"}).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
   }
-  await expect(page.getByText("水果节准备完成！额外 10 枚庆典金币已领取。")).toBeVisible();
+  await expect(page.getByText(/额外获得 10 枚庆典金币/)).toBeVisible();
   await expect(page.getByText("🪙 25 金币")).toBeVisible();
 });
 
 test("Pip's lost invitation hunt can be collected, delivered, and restored",async({page})=>{
   test.setTimeout(120_000);
   await page.goto("/adventure");
-  await expect(page.getByRole("heading",{name:"🦜 Pip 的失落邀请函"})).toBeVisible();
-  const itemPanel=page.locator(".adventure-invitation-items");
+  await page.getByRole("button",{name:"🎒 游戏菜单"}).click();
+  await page.getByRole("button",{name:"📜 任务"}).click();
+  const itemPanel=page.locator(".adventure-game-panel-body .adventure-panel-list").last();
   const itemNames=["蓝色邀请函","黄色丝带","红色邮票"];
   for(const name of itemNames){
     const itemRow=itemPanel.locator(":scope > div").filter({hasText:name});
-    const findButton=itemRow.getByRole("button",{name:"前往寻找"});
+    const findButton=itemRow.getByRole("button",{name:"前往"});
     await findButton.scrollIntoViewIfNeeded();
     await findButton.click({timeout:15000});
     const pickup=page.getByRole("button",{name:new RegExp("拾取 "+name)});
@@ -124,7 +125,7 @@ test("equipped market decoration is rendered in the 3D island scene", async ({ p
     localStorage.setItem("ke-english.equipped-decoration.v1", "market_awning_sunrise");
   });
   await page.goto("/adventure");
-  await expect(page.getByText("已在水果镇布置：晨光遮阳棚")).toBeVisible();
+  await expect(page.getByText("已装备：晨光遮阳棚")).toBeVisible();
   await expect.poll(() => page.locator("canvas").evaluate((canvas) =>
     (canvas as HTMLCanvasElement & { getVisibleDecorationId?: () => string | null }).getVisibleDecorationId?.() ?? null
   )).toBe("market_awning_sunrise");
