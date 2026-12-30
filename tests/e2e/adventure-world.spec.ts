@@ -11,7 +11,7 @@ test("all four learning locations open inside the 3D island stage and can return
     const frame=page.frameLocator(".adventure-location-overlay iframe");
     await expect(page.locator(".adventure-location-overlay")).toBeVisible();
     await expect(frame.getByRole("heading",{name:new RegExp(location.heading)})).toBeVisible();
-    await page.getByRole("button",{name:/返回岛屿/}).click();
+    await page.getByRole("button",{name:"返回3D冒险岛"}).click();
     await expect(page.locator(".adventure-location-overlay")).toHaveCount(0);
     await expect(page.getByRole("heading",{name:"奇趣英语岛 · 3D 冒险"})).toBeVisible();
   }
@@ -31,7 +31,7 @@ test("the three NPC quests complete the island festival and award one bonus",asy
     await expect(page.locator(".adventure-dialog")).toHaveCount(0);
   }
   await page.getByRole("button",{name:"🎒 游戏菜单"}).click();
-  await page.getByRole("button",{name:"📜 任务"}).click();
+  await page.locator(".adventure-game-tabs button").filter({hasText:"任务"}).click();
   await expect(page.getByText("水果节准备完成，庆典奖励已领取。")).toBeVisible();
   await expect(page.getByText("🪙 25 金币")).toBeVisible();
 });
@@ -50,7 +50,7 @@ test("NPC navigation remains interactive when visiting all friends without reloa
     await expect(page.getByRole("dialog")).toHaveCount(0);
   }
   await page.getByRole("button",{name:"🎒 游戏菜单"}).click();
-  await page.getByRole("button",{name:"📜 任务"}).click();
+  await page.locator(".adventure-game-tabs button").filter({hasText:"任务"}).click();
   await expect(page.getByText("水果节准备完成，庆典奖励已领取。")).toBeVisible();
   await expect(page.getByText("🪙 25 金币")).toBeVisible();
 });
@@ -59,7 +59,7 @@ test("Pip's lost invitation hunt can be collected, delivered, and restored",asyn
   test.setTimeout(120_000);
   await page.goto("/adventure");
   await page.getByRole("button",{name:"🎒 游戏菜单"}).click();
-  await page.getByRole("button",{name:"📜 任务"}).click();
+  await page.locator(".adventure-game-tabs button").filter({hasText:"任务"}).click();
   const itemNames=["蓝色邀请函","黄色丝带","红色邮票"];
   for(let index=0;index<itemNames.length;index++){
     const name=itemNames[index];
@@ -70,7 +70,7 @@ test("Pip's lost invitation hunt can be collected, delivered, and restored",asyn
     await expect(pickup).toBeVisible({timeout:25000});
     await pickup.click();
     await page.getByRole("button",{name:"🎒 游戏菜单"}).click();
-    await page.getByRole("button",{name:"📜 任务"}).click();
+    await page.locator(".adventure-game-tabs button").filter({hasText:"任务"}).click();
     await expect(page.locator(".adventure-panel-story").filter({hasText:"支线：Pip 的失落邀请函"}).locator("strong")).toHaveText(`${index+1}/3`);
   }
   await page.getByRole("button",{name:"🎒 游戏菜单"}).click();
@@ -82,7 +82,7 @@ test("Pip's lost invitation hunt can be collected, delivered, and restored",asyn
   await expect(page.getByText("🪙 8 金币")).toBeVisible();
   await page.reload();
   await page.getByRole("button",{name:"🎒 游戏菜单"}).click();
-  await page.getByRole("button",{name:"📜 任务"}).click();
+  await page.locator(".adventure-game-tabs button").filter({hasText:"任务"}).click();
   await expect(page.getByText("邀请函修复完成，获得 8 金币。")).toBeVisible();
   await expect(page.getByText("3/3")).toBeVisible();
 });
