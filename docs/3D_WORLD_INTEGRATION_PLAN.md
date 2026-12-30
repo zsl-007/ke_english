@@ -55,3 +55,10 @@
 ## 本轮范围边界
 
 G1 是界面整合第一步，不代表四个地点的玩法已全部 3D 化。四个地点仍需 G3 的实质迁移。家长中心不会塞进儿童游戏 HUD。
+
+
+## 2026-12-30 — Consolidation implementation update
+
+- G2: selected pet is persisted locally and restored when the island reloads.
+- G3 bridge: all four existing location games open inside an overlay over the 3D island. This keeps the player in the game stage and reuses the established learning/reward code. It is deliberately an iframe-based migration bridge, not native Three.js mini-game scenes; native scene integration remains a future refinement.
+- G4: replaced stale root/world-hub E2E expectations with root-to-island, companion adoption/follow persistence, and four-location overlay open/close coverage. Latest CI is pending; acceptance is blocked until both workflows pass on the latest SHA.
