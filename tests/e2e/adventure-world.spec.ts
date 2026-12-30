@@ -11,7 +11,7 @@ test("all four learning locations open inside the 3D island stage and can return
     const frame=page.frameLocator(".adventure-location-overlay iframe");
     await expect(page.locator(".adventure-location-overlay")).toBeVisible();
     await expect(frame.getByRole("heading",{name:new RegExp(location.heading)})).toBeVisible();
-    await page.getByRole("button",{name:"返回岛屿 ✕"}).click();
+    await page.getByRole("button",{name:"返回3D冒险岛"}).click();
     await expect(page.locator(".adventure-location-overlay")).toHaveCount(0);
     await expect(page.getByRole("heading",{name:"奇趣英语岛 · 3D 冒险"})).toBeVisible();
   }
@@ -73,6 +73,7 @@ test("Pip's lost invitation hunt can be collected, delivered, and restored",asyn
     await page.getByRole("button",{name:"📜 任务"}).click();
     await expect(page.locator(".adventure-panel-story").filter({hasText:"支线：Pip 的失落邀请函"}).locator("strong")).toHaveText(`${index+1}/3`);
   }
+  await page.getByRole("button",{name:"🎒 游戏菜单"}).click();
   await page.getByRole("button",{name:"前往 Pip"}).first().click();
   await expect(page.getByRole("button",{name:"与 Pip 对话 · E"})).toBeVisible({timeout:15000});
   await page.getByRole("button",{name:"与 Pip 对话 · E"}).click();
@@ -80,7 +81,9 @@ test("Pip's lost invitation hunt can be collected, delivered, and restored",asyn
   await expect(page.getByText("邀请函已经修复并交给 Pip！谢谢你的帮忙。🎉")).toBeVisible();
   await expect(page.getByText("🪙 8 金币")).toBeVisible();
   await page.reload();
-  await expect(page.getByText("邀请函修复完成！已获得 8 枚金币。")).toBeVisible();
+  await page.getByRole("button",{name:"🎒 游戏菜单"}).click();
+  await page.getByRole("button",{name:"📜 任务"}).click();
+  await expect(page.getByText("邀请函修复完成，获得 8 金币。")).toBeVisible();
   await expect(page.getByText("3/3")).toBeVisible();
 });
 
