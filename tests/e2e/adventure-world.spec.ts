@@ -49,7 +49,9 @@ test("NPC navigation remains interactive when visiting all friends without reloa
     await page.getByRole("button",{name:"关闭对话"}).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
   }
-  await expect(page.getByText(/额外获得 10 枚庆典金币/)).toBeVisible();
+  await page.getByRole("button",{name:"🎒 游戏菜单"}).click();
+  await page.getByRole("button",{name:"📜 任务"}).click();
+  await expect(page.getByText("水果节准备完成，庆典奖励已领取。")).toBeVisible();
   await expect(page.getByText("🪙 25 金币")).toBeVisible();
 });
 
