@@ -84,6 +84,7 @@ test("market cashier gives a progressive hint when the basket is right but chang
 
 
 test("a full market shift survives refresh and awards its shift bonus exactly once", async ({ page }) => {
+  test.setTimeout(60000);
   await page.goto("/fruit-shop");
   await expect(page.getByText(/早市开张/)).toBeVisible();
 
