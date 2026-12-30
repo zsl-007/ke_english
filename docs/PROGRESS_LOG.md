@@ -155,3 +155,11 @@ These fixes need a fresh full CI run on the latest main SHA before being conside
 - The earlier suggested dynamic import path was Vite-specific and returned 404 under this Next.js app; it was not a valid Three.js test and is explicitly excluded from diagnosis.
 - `a11c280a948ae34dca8c70213767a39d98ce419e` — replace the generic “enable hardware acceleration” message with the actual `WebGLRenderer` initialization exception in the UI and console; add WebGL context-lost/restored diagnostics and listener cleanup.
 - Verification is pending on this commit. Ask the user to pull the commit, restart/reload the app, and share the exact new 3D error text plus console stack if initialization still fails. Do not claim a root cause until the real exception is observed.
+
+
+## 2026-12-30 — Fix WebGL context loss during React Strict Mode effect replay
+
+- User confirmed the WebGL2 precision probe succeeds: vertex and fragment HIGH_FLOAT precision are both 23 with rangeMax 127. Edge InPrivate reproduces the same Three.js initialization failure, making browser extensions an unlikely cause.
+- Root cause identified in `AdventureWorld` effect cleanup: it called `renderer.forceContextLoss()`. React development Strict Mode replays effects (setup → cleanup → setup) on the same mounted canvas. The cleanup therefore deliberately lost the canvas context before the replayed setup constructed a new `WebGLRenderer`, which then received null shader precision information from the lost context.
+- `93fa51572a264854e2ade44776b90be701d845a5` — remove the forced context-loss call; retain `renderer.dispose()` and explicit geometry/material disposal. This allows the canvas context to remain usable across Strict Mode effect replay.
+- Awaiting user verification in local Edge. CI status not yet confirmed for this commit. Ask user to pull latest main, restart dev server, and verify the island renders; inspect any remaining `[Adventure 3D]` errors if not.
