@@ -1,5 +1,5 @@
-import { WorldHub } from "@/features/world/world-hub";
+import { redirect } from "next/navigation";
 
 export default function Home() {
-  return <WorldHub />;
+  redirect("/adventure");
 }
