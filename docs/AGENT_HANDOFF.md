@@ -177,3 +177,13 @@ At the end of every substantial work session:
 - Relevant commits: `9d43393255682870ac49b62ea1a3e17fcbd8cc69`, `40de97f8182779f70f9c483b9fe629316304abe9`, `a1dd2833ae50baa65eb1e92f02bd4ea6524f7c6a`, `3c3d28a74cf309b48fecb00bbc62698887f5ed36`, `323123671020104ee5458e15454b6852307f2e16`, `86f3b379446270224f24aa64f118805298a86257`.
 - Important scope note: the four location minigames still live on their existing routes and are not yet in-world 3D-stage scenes. Do not describe G1 as complete 3D migration. G2 character settings/follow persistence; G3 location gameplay migration; G4 cleanup and full E2E acceptance.
 - Await final CI and user verification of stage overlay interactions and responsive layout.
+
+
+## 2026-12-30 — Stage consolidation follow-up
+
+- Following pet selection persists under `ke-english.following-pet.v1` and restores on reload.
+- Fruit Shop, Dino Valley, Block Workshop and Parrot Post now launch as an overlay inside the 3D island stage; closing the overlay returns to the island. Existing mini-game logic and progress ledger remain the source of truth.
+- The location integration currently uses same-origin iframe hosting as a migration bridge; it is not yet native Three.js geometry/interaction for each mini-game. Do not overstate this as full native 3D conversion.
+- Updated Playwright tests: root route redirects to the island, companion adoption/follow persists, and all four locations open/close in the stage.
+- Latest code commits in this pass: `75e9704f8cbeab987f0adb2a4783212b5b48e8a4`, `7ed40d6f4195227d5df83a236274a118e9f26bff`, `a91d7729e1497ca7f1d8d56d617d41713d4024d7`, `0b8573e81159e3392ea70e383b42438efd09fbe3`.
+- Verify the newest Quality and Browser workflows before inviting the user to test. CI uses production build/start and covers desktop Chromium + Pixel 5 emulation; physical-device validation remains outstanding.
