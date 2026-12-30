@@ -9,7 +9,9 @@ test("all four learning locations open inside the 3D island stage and can return
   const locations=[{name:"水果镇",path:"/fruit-shop",heading:"阳光水果店"},{name:"恐龙山谷",path:"/dino-valley",heading:"恐龙山谷"},{name:"方块工坊",path:"/block-workshop",heading:"方块工坊"},{name:"鹦鹉邮局",path:"/parrot-post",heading:"鹦鹉邮局"}];
   await page.goto("/adventure");await waitForIslandReady(page);
   for(const location of locations){
-    await page.getByRole("button",{name:"🎒 游戏菜单"}).click();
+    const gameMenu=page.getByRole("button",{name:"🎒 游戏菜单"});
+    await gameMenu.click();
+    await expect(gameMenu).toHaveAttribute("aria-expanded","true");
     const panel=page.locator(".adventure-game-panel");
     await expect(panel).toBeVisible();
     const menu=page.locator(".adventure-game-tabs");
