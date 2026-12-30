@@ -21,6 +21,7 @@ test("companion adoption and follow selection stay inside the island and persist
   });
   await page.goto("/");
   await expect(page).toHaveURL(/\/adventure$/);
+  await expect(page.locator(".adventure-shell")).toHaveAttribute("data-ready", "true", { timeout: 15000 });
   await page.getByRole("button", { name: "🎒 游戏菜单" }).click();
   await page.getByRole("button", { name: "🐾 伙伴" }).click();
   await expect(page.getByText("金币：🪙 23")).toBeVisible();
