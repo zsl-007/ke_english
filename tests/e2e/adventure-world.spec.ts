@@ -84,7 +84,9 @@ test("Pip's lost invitation hunt can be collected, delivered, and restored",asyn
     await expect(page.locator(".adventure-panel-story").filter({hasText:"支线：Pip 的失落邀请函"}).locator("strong")).toHaveText(`${index+1}/3`);
   }
   await page.getByRole("button",{name:"🎒 游戏菜单"}).click();
-  await page.getByRole("button",{name:"前往 Pip"}).first().click();
+  await page.locator(".adventure-game-tabs").getByRole("button",{name:/任务/}).click();
+  const pipQuest=page.locator(".adventure-game-panel-body .adventure-panel-list").first().locator(":scope > div").filter({hasText:"Pip"});
+  await pipQuest.getByRole("button",{name:"前往"}).click();
   await expect(page.getByRole("button",{name:"与 Pip 对话 · E"})).toBeVisible({timeout:15000});
   await page.getByRole("button",{name:"与 Pip 对话 · E"}).click();
   await page.getByRole("button",{name:"把物品交给 Pip · 领取 8 金币"}).click();
